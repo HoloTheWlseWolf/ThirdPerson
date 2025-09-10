@@ -1,0 +1,12 @@
+name: ThirdPerson
+version: '1.0-SNAPSHOT'
+main: me.honchkrow.thirdperson.ThirdPerson
+api-version: '1.21'
+depend: [ProtocolLib]
+commands:
+  thirdperson:
+    description: "Sets you into third person mode"
+    usage: "/<command>"
+  menu:
+    description: "Opens the main menu"
+    usage: "/<command>"

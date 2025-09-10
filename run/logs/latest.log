@@ -1,0 +1,13 @@
+[21:26:51] [ServerMain/INFO]: [bootstrap] Running Java 21 (OpenJDK 64-Bit Server VM 21.0.6+7-LTS; Eclipse Adoptium Temurin-21.0.6+7) on Windows 11 10.0 (amd64)
+[21:26:51] [ServerMain/INFO]: [bootstrap] Loading Paper 1.21-130-master@b1b5d4c (2024-08-10T10:02:42Z) for Minecraft 1.21
+[21:26:51] [ServerMain/WARN]: [oshi.driver.windows.perfmon.PerfmonDisabled] Invalid registry value type detected for PerfOS counters. Should be REG_DWORD. Ignoring: HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfOS\Performance\Disable Performance Counters.
+[21:26:52] [ServerMain/INFO]: [PluginInitializerManager] Initializing plugins...
+[21:26:52] [Paper Plugin Remapper Thread - 1/INFO]: [ReobfServer] Remapping server...
+[21:26:54] [Paper Plugin Remapper Thread - 1/INFO]: [ReobfServer] Done remapping server in 2504ms.
+[21:26:54] [Paper Plugin Remapper Thread - 1/INFO]: [PluginRemapper] Remapping plugin 'C:\Users\griff\IdeaProjects\ThirdPerson\build\libs\untitled2-1.0-SNAPSHOT.jar'...
+[21:26:54] [Paper Plugin Remapper Thread - 1/INFO]: [PluginRemapper] Done remapping plugin 'C:\Users\griff\IdeaProjects\ThirdPerson\build\libs\untitled2-1.0-SNAPSHOT.jar' in 52ms.
+[21:26:55] [ServerMain/INFO]: [PluginInitializerManager] Initialized 1 plugin
+[21:26:55] [ServerMain/INFO]: [PluginInitializerManager] Bukkit plugins (1):
+ - untitled2 (1.0-SNAPSHOT)
+[21:26:57] [ServerMain/WARN]: Failed to load eula.txt
+[21:26:57] [ServerMain/INFO]: You need to agree to the EULA in order to run the server. Go to eula.txt for more info.
