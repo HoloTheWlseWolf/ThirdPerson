@@ -72,7 +72,7 @@ public class Events implements Listener {
         Player p = e.getPlayer();
         main.getClassManager().getPlayerManager().addPlayer(p, new ThirdPersonController(p.getUniqueId().toString()));
         try {
-            DB.sendDatabaseCommand(DatabaseCommand.CREATE_PLAYER, null, null,
+            DB.sendDatabaseCommand(DatabaseCommand.CREATE_PLAYER, null,
                     Pair.of("uuid", p.getUniqueId().toString()),
                     Pair.of("kingdom", null),
                     Pair.of("inventory", null));
@@ -90,12 +90,6 @@ public class Events implements Listener {
 
     @EventHandler
     public void onDismount(EntityDismountEvent e){
-//        if (e.getEntity() instanceof Player){
-//            Player p = (Player) e.getEntity();
-//            CustomPlayer customPlayer = main.getClassManager().getPlayerManager().getCustomPlayer(p);
-//            if (customPlayer.isThirdPersonMode()) {
-//                customPlayer.toggleThirdPersonMode();
-//            }
-//        }
+
     }
 }
