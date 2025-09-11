@@ -1,6 +1,7 @@
 package me.honchkrow.thirdperson.player;
 
 import lombok.Getter;
+import lombok.Setter;
 import me.honchkrow.thirdperson.Monsters.Spirit;
 import me.honchkrow.thirdperson.ThirdPerson;
 import org.bukkit.Bukkit;
@@ -15,6 +16,10 @@ public class KingdomPlayer {
     private final ThirdPerson main = ThirdPerson.getInstance();
     @Getter
     private final String uuid;
+
+    @Getter
+    @Setter
+    private Integer kingdomID;
 
     @Getter
     private final ThirdPersonController thirdPersonController;

@@ -4,6 +4,7 @@ import lombok.Getter;
 
 public enum DatabaseColumn {
 
+    ALL("*", null),
     CHUNK_X("x", "INT"),
     CHUNK_Y("y", "INT"),
     KINGDOM_ID("kingdom_id", "INT"),

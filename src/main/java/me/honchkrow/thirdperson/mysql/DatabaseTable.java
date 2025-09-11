@@ -29,12 +29,17 @@ public enum DatabaseTable {
     ),
 
     PLAYERS(
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.SET_NULL)
+            },
             buildColumn(DatabaseColumn.PLAYER_UUID, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
             buildColumn(DatabaseColumn.KINGDOM_ID),
             buildColumn(DatabaseColumn.INVENTORY)
     ),
 
-    MONSTERS(
+    MONSTERS(new ForeignKey[]{
+                foreignKey(DatabaseColumn.OWNER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.CASCADE)
+            },
             buildColumn(DatabaseColumn.MONSTER_ID, ColumnFlag.AUTO_INCREMENT, ColumnFlag.PRIMARY_KEY),
             buildColumn(DatabaseColumn.OWNER_UUID, ColumnFlag.NOT_NULL),
             buildColumn(DatabaseColumn.SPECIES, ColumnFlag.NOT_NULL),
@@ -49,7 +54,8 @@ public enum DatabaseTable {
 
     PLAYER_MONEY(
             new ForeignKey[]{
-                    foreignKey(DatabaseColumn.CURRENCY_NAME, CURRENCIES, DatabaseColumn.CURRENCY_NAME, ForeignKey.ForeignAction.CASCADE)
+                    foreignKey(DatabaseColumn.CURRENCY_NAME, CURRENCIES, DatabaseColumn.CURRENCY_NAME, ForeignKey.ForeignAction.CASCADE),
+                    foreignKey(DatabaseColumn.PLAYER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.CASCADE)
             },
             buildColumn(DatabaseColumn.PLAYER_UUID),
             buildColumn(DatabaseColumn.CURRENCY_NAME, ColumnFlag.NOT_NULL),
@@ -58,6 +64,7 @@ public enum DatabaseTable {
 
     MONSTER_TEAMS(
             new ForeignKey[]{
+                    foreignKey(DatabaseColumn.PLAYER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.CASCADE),
                     foreignKey(DatabaseColumn.MONSTER_SLOT_1, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL),
                     foreignKey(DatabaseColumn.MONSTER_SLOT_2, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL),
                     foreignKey(DatabaseColumn.MONSTER_SLOT_3, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL)
@@ -70,24 +77,15 @@ public enum DatabaseTable {
 
     KINGDOM_MEMBERS(
             new ForeignKey[]{
-                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE)
+                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE),
+                    foreignKey(DatabaseColumn.PLAYER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.CASCADE)
+
             },
             buildColumn(DatabaseColumn.PLAYER_UUID, ColumnFlag.PRIMARY_KEY),
-            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.KINGDOM_ID),
             buildColumn(DatabaseColumn.DATE_TIME, ColumnFlag.DEFAULT_CURRENT_TIME),
-            buildColumn(DatabaseColumn.KINGDOM_RANK, ColumnFlag.DEFAULT_CITIZEN)
+            buildColumn(DatabaseColumn.KINGDOM_RANK)
     ),
-
-    CLAIMED_CHUNKS(
-            new ForeignKey[]{
-                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE)
-            },
-            buildColumn(DatabaseColumn.CHUNK_X, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
-            buildColumn(DatabaseColumn.CHUNK_Y, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
-            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL),
-            buildColumn(DatabaseColumn.STRUCTURE_TYPE)
-    ),
-
     STRUCTURES(
             new ForeignKey[]{
                     foreignKey(DatabaseColumn.MONSTER_ID, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL)
@@ -99,6 +97,18 @@ public enum DatabaseTable {
             buildColumn(DatabaseColumn.MONSTER_ID),
             buildColumn(DatabaseColumn.INVENTORY)
     ),
+    CLAIMED_CHUNKS(
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE),
+                    foreignKey(DatabaseColumn.STRUCTURE_ID, STRUCTURES, DatabaseColumn.STRUCTURE_ID, ForeignKey.ForeignAction.SET_NULL),
+                    foreignKey(DatabaseColumn.OWNER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.SET_NULL)
+            },
+            buildColumn(DatabaseColumn.CHUNK_X, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.CHUNK_Y, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.STRUCTURE_ID),
+            buildColumn(DatabaseColumn.OWNER_UUID)
+    ),
 
     KINGDOM_RANKS(
             new ForeignKey[]{
@@ -106,20 +116,20 @@ public enum DatabaseTable {
             },
             buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
             buildColumn(DatabaseColumn.KINGDOM_RANK, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
-            buildColumn(DatabaseColumn.PERMISSION_LEVEL, ColumnFlag.DEFAULT_1),
-            buildColumn(DatabaseColumn.OPEN_CHEST_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.BREAK_BLOCK_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.ACCESS_STRUCTURE_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.MANAGE_WORKER_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_INVENTORY_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_SETTINGS_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.PLACE_STRUCTURE_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.PICKUP_STRUCTURE_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.PROMOTE_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.MANAGE_RANKS_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.SELL_LAND_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.PURCHASE_LAND_PERMISSION, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.CLAIM_CHUNKS_PERMISSION, ColumnFlag.DEFAULT_0)
+            buildColumn(DatabaseColumn.PERMISSION_LEVEL),
+            buildColumn(DatabaseColumn.OPEN_CHEST_PERMISSION),
+            buildColumn(DatabaseColumn.BREAK_BLOCK_PERMISSION),
+            buildColumn(DatabaseColumn.ACCESS_STRUCTURE_PERMISSION),
+            buildColumn(DatabaseColumn.MANAGE_WORKER_PERMISSION),
+            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_INVENTORY_PERMISSION),
+            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_SETTINGS_PERMISSION),
+            buildColumn(DatabaseColumn.PLACE_STRUCTURE_PERMISSION),
+            buildColumn(DatabaseColumn.PICKUP_STRUCTURE_PERMISSION),
+            buildColumn(DatabaseColumn.PROMOTE_PERMISSION),
+            buildColumn(DatabaseColumn.MANAGE_RANKS_PERMISSION),
+            buildColumn(DatabaseColumn.SELL_LAND_PERMISSION),
+            buildColumn(DatabaseColumn.PURCHASE_LAND_PERMISSION),
+            buildColumn(DatabaseColumn.CLAIM_CHUNKS_PERMISSION)
     );
 
     @Getter
@@ -236,19 +246,38 @@ public enum DatabaseTable {
         return statement;
     }
 
-    public String getInsertStatement(boolean ignoreDuplicates){
+    public String getInsertStatement(boolean overwriteOnDuplicate) {
         List<String> columnsToInsert = new ArrayList<>();
         List<String> questionMarks = new ArrayList<>();
-        for (Column column : this.columns){
-            if (!column.hasDefaultValue()){
-                columnsToInsert.add(column.getColumnName());
+        List<String> updateAssignments = new ArrayList<>();
+
+        for (Column column : this.columns) {
+            if (!column.hasDefaultValue()) {
+                String columnName = column.getColumnName();
+                columnsToInsert.add(columnName);
                 questionMarks.add("?");
+                // Don't update the primary key in the update clause
+                boolean isPrimaryKey = Arrays.asList(column.getFlags()).contains(ColumnFlag.PRIMARY_KEY);
+                if (!isPrimaryKey) {
+                    updateAssignments.add(columnName + " = VALUES(" + columnName + ")");
+                }
             }
         }
 
-        return "INSERT "  + (ignoreDuplicates ? "IGNORE " : "") + "INTO " + this.name() +
-                " (" + String.join(", ", columnsToInsert) + ") VALUES ("
-                + String.join(", ", questionMarks) + ");";
+        StringBuilder sb = new StringBuilder("INSERT INTO ");
+        if (!overwriteOnDuplicate){
+            sb = new StringBuilder("INSERT IGNORE INTO ");
+        }
+        sb.append(this.name())
+                .append(" (").append(String.join(", ", columnsToInsert)).append(")")
+                .append(" VALUES (").append(String.join(", ", questionMarks)).append(")");
+
+        if (overwriteOnDuplicate && !updateAssignments.isEmpty()) {
+            sb.append(" ON DUPLICATE KEY UPDATE ").append(String.join(", ", updateAssignments));
+        }
+
+        sb.append(";");
+        return sb.toString();
     }
 
     public String getUpdateStatement(DatabaseColumn[] columnsToUpdate, DatabaseColumn... conditions){

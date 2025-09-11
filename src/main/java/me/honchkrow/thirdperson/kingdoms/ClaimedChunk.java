@@ -11,19 +11,20 @@ public class ClaimedChunk {
 
     @Getter
     @Setter
-    private Structure structure;
+    private int structureID;
 
     @Getter
     @Setter
-    private String kingdom;
+    private int kingdomID;
 
     @Getter
     @Setter
     private String chunkOwnerUUID;
 
-    public ClaimedChunk(int x, int y){
+    public ClaimedChunk(int x, int y, int kingdomID){
         this.x = x;
         this.y = y;
+        this.kingdomID = kingdomID;
     }
 
 }

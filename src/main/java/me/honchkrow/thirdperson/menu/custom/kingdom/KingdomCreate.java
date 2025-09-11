@@ -21,6 +21,9 @@ public class KingdomCreate extends Menu {
         item.setDisplayName("&a&lCreate New Kingdom");
         item.addSimpleLore("&7Creation cost for current location:");
         item.addSimpleLore(" &8| &7Forest Soul Affinity: &e&n1000 &mAF");
+        item.setOnClick(e -> {
+            main.getClassManager().getKingdomManager().createKingdom("test", owner);
+        });
         return item;
     }
 }

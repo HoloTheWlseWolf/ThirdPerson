@@ -74,7 +74,7 @@ public class Events implements Listener {
         Player p = e.getPlayer();
         main.getClassManager().getPlayerManager().addPlayer(p, new KingdomPlayer(p.getUniqueId().toString()));
         try {
-            DB.sendInsert(DatabaseTable.PLAYERS, true,
+            DB.sendInsert(DatabaseTable.PLAYERS, false,
                     p.getUniqueId().toString(),
                     null, null);
         } catch (SQLException ex) {
