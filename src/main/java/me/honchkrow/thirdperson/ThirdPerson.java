@@ -3,6 +3,7 @@ package me.honchkrow.thirdperson;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import lombok.Getter;
+import me.honchkrow.thirdperson.player.KingdomPlayer;
 import me.honchkrow.thirdperson.player.ThirdPersonController;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -46,7 +47,7 @@ public final class ThirdPerson extends JavaPlugin {
 
     public void handleReloadEnable(){
         for (Player ps : Bukkit.getOnlinePlayers()){
-            getClassManager().getPlayerManager().addPlayer(ps, new ThirdPersonController(ps.getUniqueId().toString()));
+            getClassManager().getPlayerManager().addPlayer(ps, new KingdomPlayer(ps.getUniqueId().toString()));
         }
     }
     public void handleReloadDisable(){

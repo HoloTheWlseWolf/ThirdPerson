@@ -19,7 +19,7 @@ public class Commands implements CommandExecutor {
         }
         Player p = (Player) sender;
         if (command.getName().equalsIgnoreCase("thirdperson")) {
-            ThirdPersonController customPlayer = main.getClassManager().getPlayerManager().getCustomPlayer(p);
+            ThirdPersonController customPlayer = main.getClassManager().getPlayerManager().getCustomPlayer(p).getThirdPersonController();
             customPlayer.toggleThirdPersonMode();
             return true;
         }

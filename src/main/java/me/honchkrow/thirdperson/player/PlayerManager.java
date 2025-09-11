@@ -5,26 +5,31 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class PlayerManager {
 
-    private Map<String, ThirdPersonController> playerMap = new HashMap<>();
+    private Map<String, KingdomPlayer> playerMap = new HashMap<>();
+
+
+    private Set<KingdomPlayer> dirtyPlayers = new HashSet<>();
 
 
     public PlayerManager(){
 
     }
 
-    public void addPlayer(Player p, ThirdPersonController customPlayer){
+    public void addPlayer(Player p, KingdomPlayer customPlayer){
         playerMap.put(p.getUniqueId().toString(), customPlayer);
         Bukkit.getConsoleSender().sendMessage(Utils.tcc("&aSuccessfully created player for " + p.getName(), '&'));
     }
 
-    public ThirdPersonController getCustomPlayer(Player p){
+    public KingdomPlayer getCustomPlayer(Player p){
        return playerMap.get(p.getUniqueId().toString());
     }
-    public ThirdPersonController getCustomPlayer(String uuid){
+    public KingdomPlayer getCustomPlayer(String uuid){
         return playerMap.get(uuid);
     }
     public void removeCustomPlayer(Player p){

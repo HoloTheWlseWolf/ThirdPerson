@@ -33,9 +33,8 @@ public class DatabaseManager {
 
     public void createTables() {
         for (DatabaseTable table : DatabaseTable.values()) {
-            String[] statements = table.getStrings();
             try {
-                DB.createTable(table.toString(), statements);
+                DB.createTable(table);
                 Bukkit.getConsoleSender().sendMessage(Utils.tcc("&aSuccessfully created/loaded " + table.toString() + " table."));
             } catch (SQLException e) {
                 throw new RuntimeException(e);

@@ -1,129 +1,311 @@
 package me.honchkrow.thirdperson.mysql;
 
+import it.unimi.dsi.fastutil.Pair;
 import lombok.Getter;
+import org.checkerframework.checker.units.qual.A;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 
 public enum DatabaseTable {
 
     KINGDOMS(
-            buildColumn(DatabaseColumn.KINGDOM_ID, "AUTO_INCREMENT", "PRIMARY KEY"),
-            buildColumn(DatabaseColumn.KINGDOM_NAME, "NOT NULL", "UNIQUE"),
-            buildColumn(DatabaseColumn.OWNER_UUID, "NOT NULL"),
+            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.AUTO_INCREMENT, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.KINGDOM_NAME, ColumnFlag.NOT_NULL, ColumnFlag.UNIQUE),
+            buildColumn(DatabaseColumn.OWNER_UUID, ColumnFlag.NOT_NULL),
             buildColumn(DatabaseColumn.DESCRIPTION),
-            buildColumn(DatabaseColumn.DATE_TIME, "DEFAULT CURRENT_TIMESTAMP")
+            buildColumn(DatabaseColumn.DATE_TIME, ColumnFlag.DEFAULT_CURRENT_TIME)
     ),
 
     CURRENCIES(
-            buildColumn(DatabaseColumn.CURRENCY_NAME, "PRIMARY KEY"),
-            buildColumn(DatabaseColumn.KINGDOM_ID, "NOT NULL"),
-            buildColumn(DatabaseColumn.AMOUNT, "DEFAULT 0"),
-            foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, "CASCADE")
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE)
+            },
+            buildColumn(DatabaseColumn.CURRENCY_NAME, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.AMOUNT, ColumnFlag.DEFAULT_0)
     ),
 
     PLAYERS(
-            buildColumn(DatabaseColumn.PLAYER_UUID, "NOT NULL", "PRIMARY KEY"),
+            buildColumn(DatabaseColumn.PLAYER_UUID, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
             buildColumn(DatabaseColumn.KINGDOM_ID),
             buildColumn(DatabaseColumn.INVENTORY)
     ),
 
     MONSTERS(
-            buildColumn(DatabaseColumn.MONSTER_ID, "AUTO_INCREMENT", "PRIMARY KEY"),
-            buildColumn(DatabaseColumn.OWNER_UUID, "NOT NULL"),
-            buildColumn(DatabaseColumn.SPECIES, "NOT NULL"),
+            buildColumn(DatabaseColumn.MONSTER_ID, ColumnFlag.AUTO_INCREMENT, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.OWNER_UUID, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.SPECIES, ColumnFlag.NOT_NULL),
             buildColumn(DatabaseColumn.MONSTER_NAME),
-            buildColumn(DatabaseColumn.EXP, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.HEALTH, "DEFAULT 1"),
+            buildColumn(DatabaseColumn.EXP, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.HEALTH, ColumnFlag.DEFAULT_1),
             buildColumn(DatabaseColumn.INVENTORY),
             buildColumn(DatabaseColumn.PERSONALITY),
-            buildColumn(DatabaseColumn.SIZE, "DEFAULT 1"),
-            buildColumn(DatabaseColumn.TRAINER_BOND_EXP, "DEFAULT 0")
+            buildColumn(DatabaseColumn.SIZE, ColumnFlag.DEFAULT_1),
+            buildColumn(DatabaseColumn.TRAINER_BOND_EXP, ColumnFlag.DEFAULT_0)
     ),
 
     PLAYER_MONEY(
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.CURRENCY_NAME, CURRENCIES, DatabaseColumn.CURRENCY_NAME, ForeignKey.ForeignAction.CASCADE)
+            },
             buildColumn(DatabaseColumn.PLAYER_UUID),
-            buildColumn(DatabaseColumn.CURRENCY_NAME, "NOT NULL"),
-            buildColumn(DatabaseColumn.AMOUNT, "DEFAULT 0"),
-            primaryKey("player_uuid", "currency_name"),
-            foreignKey(DatabaseColumn.CURRENCY_NAME, CURRENCIES, DatabaseColumn.CURRENCY_NAME, "CASCADE")
+            buildColumn(DatabaseColumn.CURRENCY_NAME, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.AMOUNT, ColumnFlag.DEFAULT_0)
     ),
 
     MONSTER_TEAMS(
-            buildColumn(DatabaseColumn.PLAYER_UUID, "PRIMARY KEY"),
-            buildColumn(DatabaseColumn.MONSTER_SLOT_1),  // slot_1 INT
-            buildColumn(DatabaseColumn.MONSTER_SLOT_2),  // slot_2 INT
-            buildColumn(DatabaseColumn.MONSTER_SLOT_3),  // slot_3 INT
-            foreignKey(DatabaseColumn.MONSTER_SLOT_1, MONSTERS, DatabaseColumn.MONSTER_ID, "SET NULL"),
-            foreignKey(DatabaseColumn.MONSTER_SLOT_2, MONSTERS, DatabaseColumn.MONSTER_ID, "SET NULL"),
-            foreignKey(DatabaseColumn.MONSTER_SLOT_3, MONSTERS, DatabaseColumn.MONSTER_ID, "SET NULL")
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.MONSTER_SLOT_1, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL),
+                    foreignKey(DatabaseColumn.MONSTER_SLOT_2, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL),
+                    foreignKey(DatabaseColumn.MONSTER_SLOT_3, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL)
+            },
+            buildColumn(DatabaseColumn.PLAYER_UUID, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.MONSTER_SLOT_1),
+            buildColumn(DatabaseColumn.MONSTER_SLOT_2),
+            buildColumn(DatabaseColumn.MONSTER_SLOT_3)
     ),
 
     KINGDOM_MEMBERS(
-            buildColumn(DatabaseColumn.PLAYER_UUID, "PRIMARY KEY"),
-            buildColumn(DatabaseColumn.KINGDOM_ID, "NOT NULL"),
-            buildColumn(DatabaseColumn.DATE_TIME, "DEFAULT CURRENT_TIMESTAMP"), // reusing DATE_TIME for join_date
-            buildColumn(DatabaseColumn.KINGDOM_RANK, "DEFAULT 'citizen'"),
-            foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, "CASCADE")
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE)
+            },
+            buildColumn(DatabaseColumn.PLAYER_UUID, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.DATE_TIME, ColumnFlag.DEFAULT_CURRENT_TIME),
+            buildColumn(DatabaseColumn.KINGDOM_RANK, ColumnFlag.DEFAULT_CITIZEN)
     ),
 
     CLAIMED_CHUNKS(
-            buildColumn(DatabaseColumn.CHUNK_X, "NOT NULL"),
-            buildColumn(DatabaseColumn.CHUNK_Y, "NOT NULL"),
-            buildColumn(DatabaseColumn.KINGDOM_ID, "NOT NULL"),
-            buildColumn(DatabaseColumn.STRUCTURE_TYPE), // Using STRUCTURE_TYPE for "structure VARCHAR(36)"
-            primaryKey("x", "y"),
-            foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, "CASCADE")
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE)
+            },
+            buildColumn(DatabaseColumn.CHUNK_X, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.CHUNK_Y, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.STRUCTURE_TYPE)
     ),
 
     STRUCTURES(
-            buildColumn(DatabaseColumn.STRUCTURE_ID, "AUTO_INCREMENT", "PRIMARY KEY"),
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.MONSTER_ID, MONSTERS, DatabaseColumn.MONSTER_ID, ForeignKey.ForeignAction.SET_NULL)
+            },
+            buildColumn(DatabaseColumn.STRUCTURE_ID, ColumnFlag.AUTO_INCREMENT, ColumnFlag.PRIMARY_KEY),
             buildColumn(DatabaseColumn.KINGDOM_ID),
             buildColumn(DatabaseColumn.STRUCTURE_TYPE),
-            buildColumn(DatabaseColumn.LEVEL, "DEFAULT 1"),
-            buildColumn(DatabaseColumn.MONSTER_ID), // For current_monster_id
-            buildColumn(DatabaseColumn.INVENTORY),
-            foreignKey(DatabaseColumn.MONSTER_ID, MONSTERS, DatabaseColumn.MONSTER_ID, "SET NULL")
+            buildColumn(DatabaseColumn.LEVEL, ColumnFlag.DEFAULT_1),
+            buildColumn(DatabaseColumn.MONSTER_ID),
+            buildColumn(DatabaseColumn.INVENTORY)
     ),
 
     KINGDOM_RANKS(
-            buildColumn(DatabaseColumn.KINGDOM_ID, "NOT NULL"),
-            buildColumn(DatabaseColumn.KINGDOM_RANK, "NOT NULL"), // For rank_name
-            buildColumn(DatabaseColumn.PERMISSION_LEVEL, "DEFAULT 1"),
-            buildColumn(DatabaseColumn.OPEN_CHEST_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.BREAK_BLOCK_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.ACCESS_STRUCTURE_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.MANAGE_WORKER_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_INVENTORY_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_SETTINGS_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.PLACE_STRUCTURE_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.PICKUP_STRUCTURE_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.PROMOTE_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.MANAGE_RANKS_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.SELL_LAND_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.PURCHASE_LAND_PERMISSION, "DEFAULT 0"),
-            buildColumn(DatabaseColumn.CLAIM_CHUNKS_PERMISSION, "DEFAULT 0"),
-            primaryKey("kingdom_id", "kingdom_rank"),
-            foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, "CASCADE")
+            new ForeignKey[]{
+                    foreignKey(DatabaseColumn.KINGDOM_ID, KINGDOMS, DatabaseColumn.KINGDOM_ID, ForeignKey.ForeignAction.CASCADE)
+            },
+            buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.KINGDOM_RANK, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.PERMISSION_LEVEL, ColumnFlag.DEFAULT_1),
+            buildColumn(DatabaseColumn.OPEN_CHEST_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.BREAK_BLOCK_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.ACCESS_STRUCTURE_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.MANAGE_WORKER_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_INVENTORY_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.MANAGE_STRUCTURE_SETTINGS_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.PLACE_STRUCTURE_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.PICKUP_STRUCTURE_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.PROMOTE_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.MANAGE_RANKS_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.SELL_LAND_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.PURCHASE_LAND_PERMISSION, ColumnFlag.DEFAULT_0),
+            buildColumn(DatabaseColumn.CLAIM_CHUNKS_PERMISSION, ColumnFlag.DEFAULT_0)
     );
 
     @Getter
-    private final String[] strings;
+    private final Column[] columns;
+    @Getter
+    private final ForeignKey[] foreignKeys;
 
-    DatabaseTable(String... strings) {
-        this.strings = strings;
+    DatabaseTable(Column... columns) {
+        this.foreignKeys = new ForeignKey[0];
+        this.columns = columns;
+    }
+
+    DatabaseTable(ForeignKey[] foreignKeys, Column... columns) {
+        this.foreignKeys = foreignKeys;
+        this.columns = columns;
     }
 
     // --- Helpers ---
 
-    private static String buildColumn(DatabaseColumn column, String... flags) {
-        String base = column.getColumnText();
-        return flags.length > 0 ? base + " " + String.join(" ", flags) : base;
+    @Getter
+    public static class Column{
+        DatabaseColumn columnType;
+        ColumnFlag[] flags = {};
+        boolean defaultValue = false;
+
+        public Column(DatabaseColumn type, ColumnFlag... flags){
+            this.columnType = type;
+            this.flags = flags;
+            for (ColumnFlag flag : flags){
+                if (flag.isDefaultValue()) {
+                    defaultValue = true;
+                    break;
+                }
+            }
+        }
+
+        public String getStatement(){
+            String base = columnType.getColumnText();
+            List<String> flagStrings = new ArrayList<>();
+            for (ColumnFlag flag : flags){
+                if (flag != ColumnFlag.PRIMARY_KEY) {
+                    flagStrings.add(flag.getString());
+                }
+            }
+            return flags.length > 0 ? base + " " + String.join(" ", flagStrings) : base;
+        }
+        public String getColumnName(){
+            return columnType.getName();
+        }
+        public boolean hasDefaultValue(){
+            return defaultValue;
+        }
+    }
+    @Getter
+    public static class ForeignKey{
+        DatabaseColumn localValue;
+        DatabaseTable targetTable;
+        DatabaseColumn targetValue;
+        ForeignAction action;
+
+        public ForeignKey(DatabaseColumn localValue, DatabaseTable targetTable, DatabaseColumn targetValue, ForeignAction action){
+            this.localValue = localValue;
+            this.targetTable = targetTable;
+            this.targetValue = targetValue;
+            this.action = action;
+        }
+
+        @Getter
+        public enum ForeignAction{
+            CASCADE("CASCADE"), SET_NULL("SET NULL");
+
+            private final String string;
+            ForeignAction(String string){
+                this.string = string;
+            }
+        }
+
+        public String getStatement(){
+            return String.format("FOREIGN KEY (%s) REFERENCES %s(%s) ON DELETE %s", localValue.getName(), targetTable.name(), targetValue.getName(), action.getString());
+        }
     }
 
-    private static String primaryKey(String... columns) {
-        return "PRIMARY KEY(" + String.join(", ", columns) + ")";
+    private static Column buildColumn(DatabaseColumn column, ColumnFlag... flags) {
+        return new Column(column, flags);
     }
 
-    private static String foreignKey(DatabaseColumn column, DatabaseTable refTable, DatabaseColumn refColumn, String onDelete) {
-        return String.format("FOREIGN KEY (%s) REFERENCES %s(%s) ON DELETE %s", column.getName(), refTable.name(), refColumn.getName(), onDelete);
+    private static ForeignKey foreignKey(DatabaseColumn column, DatabaseTable refTable, DatabaseColumn refColumn, ForeignKey.ForeignAction onDelete) {
+       return new ForeignKey(column, refTable, refColumn, onDelete);
+    }
+
+    public String getTableCreationStatement(){
+        String statement = "CREATE TABLE IF NOT EXISTS " + this.name() + "(";
+        List<String> elements = new ArrayList<>();
+        List<String> primaryKeys = new ArrayList<>();
+        // Add columns
+        for (Column column : this.columns){
+            elements.add(column.getStatement());
+            for (ColumnFlag flag : column.getFlags()) {
+                if (flag == ColumnFlag.PRIMARY_KEY) {
+                    primaryKeys.add(column.getColumnName());
+                    break;
+                }
+            }
+        }
+
+        // Add foreign keys
+        for (ForeignKey fk : this.foreignKeys){
+            elements.add(fk.getStatement());
+        }
+        if (!primaryKeys.isEmpty()){
+            elements.add("PRIMARY KEY (" + String.join(", ", primaryKeys) + ")");
+        }
+        statement = statement + String.join(", ", elements) + ");";
+        return statement;
+    }
+
+    public String getInsertStatement(boolean ignoreDuplicates){
+        List<String> columnsToInsert = new ArrayList<>();
+        List<String> questionMarks = new ArrayList<>();
+        for (Column column : this.columns){
+            if (!column.hasDefaultValue()){
+                columnsToInsert.add(column.getColumnName());
+                questionMarks.add("?");
+            }
+        }
+
+        return "INSERT "  + (ignoreDuplicates ? "IGNORE " : "") + "INTO " + this.name() +
+                " (" + String.join(", ", columnsToInsert) + ") VALUES ("
+                + String.join(", ", questionMarks) + ");";
+    }
+
+    public String getUpdateStatement(DatabaseColumn[] columnsToUpdate, DatabaseColumn... conditions){
+
+        List<String> columnStrings = new ArrayList<>();
+        List<String> conditionStrings = new ArrayList<>();
+
+        for (DatabaseColumn column : columnsToUpdate){
+            columnStrings.add(column.getName() + " = ?");
+        }
+
+        for (DatabaseColumn condition : conditions){
+            conditionStrings.add(condition.getName() + " = ?");
+        }
+
+        return "UPDATE " + this.name()
+                + " SET " + String.join(", ", columnStrings)
+                + " WHERE " + String.join(" AND ", conditionStrings) + ";";
+    }
+
+
+    public String getDeleteStatement(DatabaseColumn... conditions){
+        List<String> conditionStrings = new ArrayList<>();
+        for (DatabaseColumn condition : conditions){
+            conditionStrings.add(condition.getName() + " = ?");
+        }
+        return "DELETE FROM " + this.name() + " WHERE " + String.join(" AND ", conditionStrings) + ";";
+    }
+
+
+    public String getQueryStatement(DatabaseColumn[] queries, DatabaseColumn... conditions){
+        List<String> queryStrings = new ArrayList<>();
+        List<String> conditionStrings = new ArrayList<>();
+
+        for (DatabaseColumn column : queries){
+            queryStrings.add(column.getName());
+        }
+
+        for (DatabaseColumn condition : conditions){
+            conditionStrings.add(condition.getName() + " = ?");
+        }
+
+
+        String query = "SELECT " + String.join(", ", queryStrings) + " FROM " + this.name();
+        if (!conditionStrings.isEmpty()) {
+            query += " WHERE " + String.join(" AND ", conditionStrings);
+        }
+        return query + ";";
+    }
+
+    public int getInsertColumnCount() {
+        int count = 0;
+        for (Column column : this.columns) {
+            if (!column.hasDefaultValue()) {
+                count++;
+            }
+        }
+        return count;
     }
 }

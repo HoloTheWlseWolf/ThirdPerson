@@ -5,7 +5,9 @@ import com.comphenix.protocol.events.*;
 import it.unimi.dsi.fastutil.Pair;
 import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.mysql.DB;
-import me.honchkrow.thirdperson.mysql.DatabaseCommand;
+import me.honchkrow.thirdperson.mysql.DatabaseColumn;
+import me.honchkrow.thirdperson.mysql.DatabaseTable;
+import me.honchkrow.thirdperson.player.KingdomPlayer;
 import me.honchkrow.thirdperson.player.ThirdPersonController;
 import me.honchkrow.thirdperson.player.InputDirection;
 import org.bukkit.Bukkit;
@@ -34,7 +36,7 @@ public class Events implements Listener {
                     @Override
                     public void onPacketReceiving(PacketEvent event) {
                         Player player = event.getPlayer();
-                        ThirdPersonController customPlayer = main.getClassManager().getPlayerManager().getCustomPlayer(player);
+                        ThirdPersonController customPlayer = main.getClassManager().getPlayerManager().getCustomPlayer(player).getThirdPersonController();
                         if (customPlayer.isThirdPersonMode()) {
                             PacketContainer packet = event.getPacket();
                             InternalStructure input = packet.getStructures().read(0);
@@ -70,12 +72,11 @@ public class Events implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e){
         Player p = e.getPlayer();
-        main.getClassManager().getPlayerManager().addPlayer(p, new ThirdPersonController(p.getUniqueId().toString()));
+        main.getClassManager().getPlayerManager().addPlayer(p, new KingdomPlayer(p.getUniqueId().toString()));
         try {
-            DB.sendDatabaseCommand(DatabaseCommand.CREATE_PLAYER, null,
-                    Pair.of("uuid", p.getUniqueId().toString()),
-                    Pair.of("kingdom", null),
-                    Pair.of("inventory", null));
+            DB.sendInsert(DatabaseTable.PLAYERS, true,
+                    p.getUniqueId().toString(),
+                    null, null);
         } catch (SQLException ex) {
             throw new RuntimeException(ex);
         }
