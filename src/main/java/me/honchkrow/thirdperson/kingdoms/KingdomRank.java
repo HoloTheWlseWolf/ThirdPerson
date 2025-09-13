@@ -15,10 +15,15 @@ public class KingdomRank {
 
     @Getter
     @Setter
-    private String name;
+    private String rankName;
 
-    public KingdomRank(String name){
-        this.name = name;
+    @Getter
+    @Setter
+    private int kingdomID;
+
+    public KingdomRank(String name, int kingdomID){
+        this.rankName = name;
+        this.kingdomID = kingdomID;
         for (KingdomPermission permission : KingdomPermission.values()){
             permissions.put(permission, permission.getDefaultLevel());
         }

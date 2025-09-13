@@ -5,9 +5,12 @@ import com.comphenix.protocol.ProtocolManager;
 import lombok.Getter;
 import me.honchkrow.thirdperson.player.KingdomPlayer;
 import me.honchkrow.thirdperson.player.ThirdPersonController;
+import me.honchkrow.thirdperson.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.logging.Logger;
 
 public final class ThirdPerson extends JavaPlugin {
 
@@ -40,7 +43,9 @@ public final class ThirdPerson extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Plugin shutdown logic
+        if (classManager.getDatabaseManager() != null){
+            classManager.getDatabaseManager().shutdown();
+        }
     }
 
 

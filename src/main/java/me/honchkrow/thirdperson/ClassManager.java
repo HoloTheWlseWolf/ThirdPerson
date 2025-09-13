@@ -42,12 +42,13 @@ public class ClassManager {
 
 
     public void init(){
+        fileManager = new FileManager();
+        databaseManager = new DatabaseManager();
+        //the above two must come first.
         playerManager = new PlayerManager();
         commands = new Commands();
         menuManager = new MenuManager();
         events = new Events();
-        fileManager = new FileManager();
-        databaseManager = new DatabaseManager();
         kingdomManager = new KingdomManager();
     }
 

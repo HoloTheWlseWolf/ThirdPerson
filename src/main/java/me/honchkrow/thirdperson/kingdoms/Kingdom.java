@@ -7,7 +7,6 @@ import me.honchkrow.thirdperson.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -15,6 +14,8 @@ public class Kingdom {
 
 
     private final ThirdPerson main = ThirdPerson.getInstance();
+    private final KingdomManager kingdomManager = main.getClassManager().getKingdomManager();;
+
 
     @Getter
     @Setter
@@ -35,8 +36,12 @@ public class Kingdom {
     @Setter
     private LocalDateTime creationDateTime;
 
-    private final Map<String, String> memberRanks = new HashMap<>();
+
+    @Getter
+    private final Map<String, KingdomMember> members = new HashMap<>();
+    @Getter
     private final Map<String, KingdomRank> kingdomRanks = new HashMap<>();
+    @Getter
     private final Map<ChunkCoordinates, ClaimedChunk> claimedChunks = new HashMap<>();
 
     public Kingdom(Player owner, int ID, boolean creation){
@@ -60,9 +65,23 @@ public class Kingdom {
      * None of the below ranks should be deletable, however they can be edited. Hopefully...
      */
     public void setupRanks(){
-        main.getClassManager().getKingdomManager().createKingdomRank("King", kingdomID, -1);
-        main.getClassManager().getKingdomManager().createKingdomRank("Outsider", kingdomID, 0);
-        main.getClassManager().getKingdomManager().createKingdomRank("Citizen", kingdomID, 1);
+        KingdomRank outsider = new KingdomRank("Outsider", kingdomID);
+        outsider.setRankLevel(0);
+        KingdomRank king = new KingdomRank("King", kingdomID);
+        king.setRankLevel(-1);
+        KingdomRank citizen = new KingdomRank("Citizen", kingdomID);
+        citizen.setRankLevel(1);
+        for (KingdomPermission permission : KingdomPermission.values()){
+            outsider.setPermissionLevel(permission, 0);
+            king.setPermissionLevel(permission, 3);
+            citizen.setPermissionLevel(permission, permission.getDefaultLevel());
+        }
+        kingdomRanks.put(outsider.getRankName(), outsider);
+        kingdomRanks.put(king.getRankName(), king);
+        kingdomRanks.put(citizen.getRankName(), citizen);
+
+        markRankDirty(outsider, king, citizen);
+        addMember(ownerUUID, king.getRankName());
         Bukkit.getConsoleSender().sendMessage(Utils.tcc("&aFirst time kingdom creation, setting up default ranks."));
     }
 
@@ -85,10 +104,14 @@ public class Kingdom {
 
     public void addMember(Player p, String rank){
         String uuid = p.getUniqueId().toString();
-        memberRanks.put(uuid, rank);
+        KingdomMember member = new KingdomMember(uuid, kingdomID, rank);
+        members.put(uuid, member);
+        markMemberDirty(member);
     }
     public void addMember(String uuid, String rank){
-        memberRanks.put(uuid, rank);
+        KingdomMember member = new KingdomMember(uuid, kingdomID, rank);
+        members.put(uuid, member);
+        markMemberDirty(member);
     }
     public void loadMember(String playerID, String rank){
 
@@ -99,19 +122,19 @@ public class Kingdom {
     }
 
     public void addRank(KingdomRank rank){
-        kingdomRanks.put(rank.getName(), rank);
+        kingdomRanks.put(rank.getRankName(), rank);
+        markRankDirty(rank);
     }
 
     public void removeRank(String name){
-        kingdomRanks.remove(name);
     }
 
-    public Set<String> getMembers(){
-        return memberRanks.keySet();
+    public Set<String> getMemberUUIDS(){
+        return members.keySet();
     }
 
     public int getPermissionLevelForPlayer(Player p, KingdomPermission permission){
-        return kingdomRanks.get(memberRanks.get(p.getUniqueId().toString())).getPermissionLevel(permission);
+        return kingdomRanks.get(members.get(p.getUniqueId().toString()).getRank()).getPermissionLevel(permission);
     }
 
     public boolean isChunkClaimed(ChunkCoordinates coordinates){
@@ -125,15 +148,43 @@ public class Kingdom {
     /**
      * Chunk claim logic should be handled in the kingdom manager, but it's nice to have a reference here.
      */
-    public void claimChunk(int x, int y, String ownerUUID, int structureID){
-        main.getClassManager().getKingdomManager().claimChunk(x, y, kingdomID, ownerUUID, structureID);
+    public void claimChunk(int x, int y){
+        ClaimedChunk chunk = new ClaimedChunk(x, y, kingdomID);
+        ChunkCoordinates coordinates = new ChunkCoordinates(x, y);
+        claimedChunks.put(coordinates, chunk);
+        kingdomManager.getAllClaimedChunksMap().put(coordinates, chunk);
+        markChunkDirty(chunk);
     }
+
+    /**
+     * Should only be called when the kingdom/chunks are loading from the database.
+     */
+    public void loadClaimedChunk(ClaimedChunk chunk){
+        ChunkCoordinates coordinates = new ChunkCoordinates(chunk.getKingdomID(), chunk.getY());
+        claimedChunks.put(coordinates, chunk);
+    }
+
     public void loadClaimedChunk(ChunkCoordinates coordinates, ClaimedChunk chunk){
         claimedChunks.put(coordinates, chunk);
-
     }
     public void unClaimChunk(ChunkCoordinates coordinates){
 
     }
 
+
+    public void markChunkDirty(ClaimedChunk... chunk){
+        kingdomManager.getDirtyChunks().addAll(List.of(chunk));
+    }
+
+    public void markMemberDirty(KingdomMember... member){
+        kingdomManager.getDirtyMembers().addAll(List.of(member));
+    }
+
+    public void markRankDirty(KingdomRank... rank){
+        kingdomManager.getDirtyRanks().addAll(List.of(rank));
+    }
+
+    public void markKingdomDirty(){
+        kingdomManager.markKingdomDirty(this);
+    }
 }

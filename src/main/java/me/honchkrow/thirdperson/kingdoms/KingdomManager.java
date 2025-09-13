@@ -1,6 +1,7 @@
 package me.honchkrow.thirdperson.kingdoms;
 
 import it.unimi.dsi.fastutil.Pair;
+import lombok.Getter;
 import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.mysql.DB;
 import me.honchkrow.thirdperson.mysql.DatabaseColumn;
@@ -10,58 +11,57 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import javax.annotation.Nullable;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class KingdomManager {
 
     private final ThirdPerson main = ThirdPerson.getInstance();
 
+    @Getter
+    private final Set<Integer> dirtyKingdoms = new HashSet<>();
+    @Getter
+    private final Set<KingdomRank> dirtyRanks = new HashSet<>();
+    @Getter
+    private final Set<KingdomMember> dirtyMembers = new HashSet<>();
+    @Getter
+    private final Set<ClaimedChunk> dirtyChunks = new HashSet<>();
 
-    public Map<ChunkCoordinates, ClaimedChunk> allClaimedChunksMap = new HashMap<>();
-    public Map<Integer, Kingdom> kingdomMap = new HashMap<>();
+    @Getter
+    private final Set<Integer> cleanedKingdoms = new HashSet<>();
+    @Getter
+    private final Set<KingdomRank> cleanedRanks = new HashSet<>();
+    @Getter
+    private final Set<KingdomMember> cleanedMembers = new HashSet<>();
+    @Getter
+    private final Set<ClaimedChunk> cleanedChunks = new HashSet<>();
+
+    private final int secondsBetweenDatabaseUpdates = 10;
+
+    @Getter
+    private final Map<ChunkCoordinates, ClaimedChunk> allClaimedChunksMap = new HashMap<>();
+    @Getter
+    private final Map<Integer, Kingdom> kingdomMap = new HashMap<>();
 
 
-    public KingdomManager(){
+    public KingdomManager() {
         loadAllKingdoms();
         loadAllChunks();
         loadAllKingdomRanks();
         loadAllKingdomMembers();
+
+        Bukkit.getScheduler().runTaskTimer(main, run -> {
+            asyncDatabaseUpdate();
+        }, secondsBetweenDatabaseUpdates * 20, secondsBetweenDatabaseUpdates * 20);
     }
-    public String kingdomMessage(String message){
+
+    public String kingdomMessage(String message) {
         return Utils.tcc("&a&lKingdoms &7" + message);
     }
 
-    public void createKingdom(String kingdomName, Player owner) {
-        try {
-            int kingdomID = DB.sendInsert(DatabaseTable.KINGDOMS, true, kingdomName, owner.getUniqueId().toString(), "Super cool kingdom.");
-            Kingdom kingdom = new Kingdom(owner, kingdomID, true);
-            kingdomMap.put(kingdomID, kingdom);
-            main.getClassManager().getKingdomManager().setPlayerKingdom(owner.getUniqueId().toString(), kingdomID, "King");
-            owner.sendMessage(Component.text(kingdomMessage("Successfully created kingdom &e" + kingdomName)));
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void deleteKingdom(int kingdomId) {
-        try {
-            DB.sendDelete(DatabaseTable.KINGDOMS, Pair.of(DatabaseColumn.KINGDOM_ID, kingdomId));
-            Kingdom kingdom = kingdomMap.get(kingdomId);
-            //Update all the players kingdoms on deletion
-            for (String uuid : kingdom.getMembers()){
-                setPlayerKingdom(uuid, null, null);
-            }
-            kingdomMap.remove(kingdomId);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    public void markKingdomDirty(Kingdom kingdom) {
+        dirtyKingdoms.add(kingdom.getKingdomID());
     }
 
     public Kingdom getKingdom(int ID) {
@@ -72,51 +72,160 @@ public class KingdomManager {
      * Will overwrite previous line if there is one
      * Set to null when leaving kingdom
      */
-    public void setPlayerKingdom(String playerUUID, @Nullable Integer kingdomID, String rank) {
+    public void updateKingdomMember(KingdomMember member) {
         try {
-            //update the player table kingdom id
-            DB.sendUpdate(DatabaseTable.PLAYERS, new Pair[]{Pair.of(DatabaseColumn.KINGDOM_ID, kingdomID)}, Pair.of(DatabaseColumn.PLAYER_UUID, playerUUID));
-
             //update the kingdom members id place
-            DB.sendInsert(DatabaseTable.KINGDOM_MEMBERS, true, playerUUID, kingdomID, rank);
-            //sets the player profile
-            main.getClassManager().getPlayerManager().getCustomPlayer(playerUUID).setKingdomID(kingdomID);
-            //adds the member if needed
-            if (kingdomID != null) {
-                getKingdom(kingdomID).addMember(playerUUID, rank);
-            }
+            DB.sendInsert(DatabaseTable.KINGDOM_MEMBERS, true, member.getUuid(), member.getKingdomID(), member.getRank());
+            cleanedMembers.add(member);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
     }
 
-    /**
-     * This will not overwrite any existing ranks so if a duplicate rank name is somehow created it will
-     * just ignore it hopefully probably. This will return the unique rank id for the rank
-     */
-    public void createKingdomRank(String name, int kingdomID, int permissionLevel) {
-        Bukkit.getScheduler().runTaskAsynchronously(main, () -> {
-            // Collect default permission levels from enum
+    public void deleteKingdomMember(KingdomMember member) {
+        try {
+            //update the kingdom members id place
+            DB.sendDelete(DatabaseTable.KINGDOM_MEMBERS, Pair.of(DatabaseColumn.PLAYER_UUID, member.getUuid()));
+            cleanedMembers.add(member);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void updateKingdomRank(KingdomRank rank) {
+        try {
             List<Object> allValues = new ArrayList<>();
-            allValues.add(kingdomID);
-            allValues.add(name);
-            allValues.add(permissionLevel);
+            allValues.add(rank.getKingdomID());
+            allValues.add(rank.getRankName());
+            allValues.add(rank.getRankLevel());
 
             for (KingdomPermission permission : KingdomPermission.values()) {
-                allValues.add(permission.getDefaultLevel());
+                allValues.add(rank.getPermissionLevel(permission));
             }
+            DB.sendInsert(DatabaseTable.KINGDOM_RANKS, true, allValues.toArray());
+            cleanedRanks.add(rank);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
+    public void deleteKingdomRank(KingdomRank rank) {
+        try {
+            //update the kingdom members id place
+            DB.sendDelete(DatabaseTable.KINGDOM_RANKS, Pair.of(DatabaseColumn.KINGDOM_ID, rank.getKingdomID()), Pair.of(DatabaseColumn.KINGDOM_RANK, rank.getRankName()));
+            cleanedRanks.add(rank);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void updateClaimedChunk(ClaimedChunk chunk) {
+        try {
+            //update the kingdom members id place
+            DB.sendInsert(DatabaseTable.CLAIMED_CHUNKS, true, chunk.getX(), chunk.getY(), chunk.getKingdomID(), chunk.getStructureID(), chunk.getChunkOwnerUUID());
+            cleanedChunks.add(chunk);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void deleteClaimedChunk(ClaimedChunk chunk) {
+        try {
+            //update the kingdom members id place
+            DB.sendDelete(DatabaseTable.CLAIMED_CHUNKS, Pair.of(DatabaseColumn.CHUNK_X, chunk.getX()), Pair.of(DatabaseColumn.CHUNK_Y, chunk.getY()));
+            cleanedChunks.add(chunk);
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void updateKingdom(Kingdom kingdom) {
+        try {
+            //update the kingdom members id place
+            DB.sendInsert(DatabaseTable.KINGDOMS, true, kingdom.getKingdomName(), kingdom.getOwnerUUID(), kingdom.getDescription());
+            cleanedKingdoms.add(kingdom.getKingdomID());
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void createKingdom(String kingdomName, Player owner) {
+        owner.sendMessage(Component.text(kingdomMessage("Creating kingdom...")));
+        Bukkit.getScheduler().runTaskAsynchronously(main, run -> {
             try {
-                // Pass all parameters flattened as varargs
-                DB.sendInsert(DatabaseTable.KINGDOM_RANKS, false, allValues.toArray());
-
-                KingdomRank rank = new KingdomRank(name);
-                getKingdom(kingdomID).addRank(rank);
+                int kingdomID = DB.sendInsert(DatabaseTable.KINGDOMS, true, kingdomName, owner.getUniqueId().toString(), "Super cool kingdom.");
+                Kingdom kingdom = new Kingdom(owner, kingdomID, true);
+                kingdomMap.put(kingdomID, kingdom);
+                main.getClassManager().getPlayerManager().getCustomPlayer(owner).setKingdomID(kingdomID);
+                owner.sendMessage(Component.text(kingdomMessage("Successfully created kingdom &e" + kingdomName)));
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
         });
     }
+
+    public void deleteKingdom(int kingdomId) {
+        Bukkit.getScheduler().runTaskAsynchronously(main, run -> {
+            try {
+                DB.sendDelete(DatabaseTable.KINGDOMS, Pair.of(DatabaseColumn.KINGDOM_ID, kingdomId));
+                Kingdom kingdom = kingdomMap.get(kingdomId);
+                //Update all the players kingdoms on deletion
+                for (KingdomMember member : kingdom.getMembers().values()) {
+                    deleteKingdomMember(member);
+                }
+                for (ClaimedChunk chunk : kingdom.getClaimedChunks().values()) {
+                    deleteClaimedChunk(chunk);
+                }
+                for (KingdomRank rank : kingdom.getKingdomRanks().values()) {
+                    deleteKingdomRank(rank);
+                }
+                cleanedKingdoms.add(kingdomId);
+            } catch (SQLException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+
+    public void asyncDatabaseUpdate() {
+        int originalChunkAmount = dirtyChunks.size();
+        int originalRankAmount = dirtyRanks.size();
+        int originalMemberAmount = dirtyMembers.size();
+        int originalKingdomAmount = dirtyKingdoms.size();
+        Bukkit.getScheduler().runTaskAsynchronously(main, run -> {
+            if (!dirtyChunks.isEmpty()) {
+                for (ClaimedChunk chunk : dirtyChunks) {
+                    updateClaimedChunk(chunk);
+                }
+            }
+            if (!dirtyRanks.isEmpty()) {
+                for (KingdomRank rank : dirtyRanks) {
+                    updateKingdomRank(rank);
+                }
+            }
+            if (!dirtyMembers.isEmpty()) {
+                for (KingdomMember member : dirtyMembers) {
+                    updateKingdomMember(member);
+                }
+            }
+            if (!dirtyKingdoms.isEmpty()) {
+                for (int kingdomID : dirtyKingdoms) {
+                    Kingdom kingdom = getKingdom(kingdomID);
+                    updateKingdom(kingdom);
+                }
+            }
+            dirtyChunks.removeAll(cleanedChunks);
+            dirtyRanks.removeAll(cleanedRanks);
+            dirtyMembers.removeAll(cleanedMembers);
+            dirtyKingdoms.removeAll(cleanedKingdoms);
+            Bukkit.getConsoleSender().sendMessage(Utils.tcc("&aSuccessfully synced " +
+                    "&7(" + originalChunkAmount + " Sent / " + dirtyChunks.size() + " Remaining) &aChunks, " +
+                    "&7(" + originalRankAmount + " Sent / " + dirtyRanks.size() + " Remaining) &aRanks, " +
+                    "&7(" + originalMemberAmount + " Sent / " + dirtyMembers.size() + " Remaining) &aMembers, and" +
+                    "&7(" + originalKingdomAmount + " Sent / " + dirtyKingdoms.size() + " Remaining) &AKingdoms."));
+        });
+    }
+
 
     public void loadKingdom(int id, String name, String ownerUUID, String description, LocalDateTime creationDateTime) {
         Kingdom kingdom = new Kingdom(ownerUUID, id, false);
@@ -124,22 +233,6 @@ public class KingdomManager {
         kingdom.setDescription(description);
         kingdom.setCreationDateTime(creationDateTime);
         kingdomMap.put(id, kingdom);
-    }
-
-    public void claimChunk(int x, int y, int kingdomID, String ownerUUID, int structureID) {
-        if (getKingdom(kingdomID) == null) {
-            throw new RuntimeException("Tried to load in a chunk to a non existent kingdom. Maybe the load order is wrong or maybe not idek bro.");
-        }
-        Kingdom kingdom = getKingdom(kingdomID);
-        ClaimedChunk chunk = new ClaimedChunk(x, y, kingdomID);
-        chunk.setChunkOwnerUUID(ownerUUID);
-        chunk.setStructureID(structureID);
-        ChunkCoordinates coordinates = new ChunkCoordinates(x, y);
-        //Add the chunk to the chunk map
-        allClaimedChunksMap.put(coordinates, chunk);
-
-        //Add the chunk to the kingdom's claimed chunks
-        kingdom.loadClaimedChunk(coordinates, chunk);
     }
 
     public void loadStructure() {
@@ -177,7 +270,11 @@ public class KingdomManager {
                 int kingdomID = (int) chunkData.get(DatabaseColumn.KINGDOM_ID);
                 int structureID = (int) chunkData.get(DatabaseColumn.STRUCTURE_ID);
                 String ownerUUID = (String) chunkData.get(DatabaseColumn.OWNER_UUID);
-                claimChunk(locX, locY, kingdomID, ownerUUID, structureID);
+                Kingdom kingdom = getKingdom(kingdomID);
+                ClaimedChunk chunk = new ClaimedChunk(locX, locY, kingdomID);
+                chunk.setStructureID(structureID);
+                chunk.setChunkOwnerUUID(ownerUUID);
+                kingdom.loadClaimedChunk(chunk);
                 number++;
 
             }
@@ -187,7 +284,7 @@ public class KingdomManager {
         }
     }
 
-    public void loadAllKingdomRanks(){
+    public void loadAllKingdomRanks() {
         try {
             List<Map<DatabaseColumn, Object>> allRankQueries =
                     DB.sendMultiLineQuery(DatabaseTable.KINGDOM_RANKS, new DatabaseColumn[]{DatabaseColumn.ALL});
@@ -210,7 +307,7 @@ public class KingdomManager {
                 int purchaseLand = (int) rankData.get(DatabaseColumn.PURCHASE_LAND_PERMISSION);
                 int claimChunks = (int) rankData.get(DatabaseColumn.CLAIM_CHUNKS_PERMISSION);
 
-                KingdomRank rank = new KingdomRank(rankName);
+                KingdomRank rank = new KingdomRank(rankName, kingdomID);
                 rank.setRankLevel(permissionLevel);
                 rank.setPermissionLevel(KingdomPermission.OPEN_CHEST, openChests);
                 rank.setPermissionLevel(KingdomPermission.PLACE_BLOCKS, breakBlocks);
@@ -236,7 +333,7 @@ public class KingdomManager {
         }
     }
 
-    public void loadAllKingdomMembers(){
+    public void loadAllKingdomMembers() {
         List<Map<DatabaseColumn, Object>> allKingdomMembers =
                 null;
         int number = 0;

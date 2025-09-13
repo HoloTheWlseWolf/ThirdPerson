@@ -3,6 +3,8 @@ package me.honchkrow.thirdperson.mysql;
 import lombok.Getter;
 
 public enum ColumnFlag {
+
+
     PRIMARY_KEY("PRIMARY KEY"),
     AUTO_INCREMENT("AUTO_INCREMENT", true),
     NOT_NULL("NOT NULL"),

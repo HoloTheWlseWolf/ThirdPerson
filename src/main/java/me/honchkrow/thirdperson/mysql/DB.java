@@ -6,17 +6,16 @@ import org.bukkit.Bukkit;
 import org.checkerframework.checker.units.qual.A;
 
 import javax.annotation.Nullable;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.*;
 
 public class DB {
 
 
     private static int runUpdate(String query, Object... params) throws SQLException {
-        try (PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+
             for (int i = 0; i < params.length; i++) {
                 stmt.setObject(i + 1, params[i]);
             }
@@ -25,20 +24,22 @@ public class DB {
 
             try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
                 if (generatedKeys.next()) {
-                    return generatedKeys.getInt(1); // You can change this to getInt or getObject if needed
+                    return generatedKeys.getInt(1);
                 } else {
                     return 0;
                 }
             }
         }
-
     }
 
     private static <T> T runQuery(String query, ResultSetMapper<T> mapper, Object... params) throws SQLException {
-        try (PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(query)) {
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
             for (int i = 0; i < params.length; i++) {
                 stmt.setObject(i + 1, params[i]);
             }
+
             try (ResultSet rs = stmt.executeQuery()) {
                 return rs.next() ? mapper.map(rs) : null;
             }
@@ -47,16 +48,21 @@ public class DB {
 
     private static <T> List<T> runMultiRowQuery(String query, ResultSetMapper<T> mapper, Object... params) throws SQLException {
         List<T> results = new ArrayList<>();
-        try (PreparedStatement stmt = DatabaseManager.getConnection().prepareStatement(query)) {
+
+        try (Connection conn = DatabaseManager.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
             for (int i = 0; i < params.length; i++) {
                 stmt.setObject(i + 1, params[i]);
             }
+
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     results.add(mapper.map(rs));
                 }
             }
         }
+
         return results;
     }
 

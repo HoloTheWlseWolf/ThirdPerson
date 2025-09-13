@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id("xyz.jpenilla.run-paper") version "2.3.1"
+    id 'com.gradleup.shadow' version '8.3.0'
 }
 
 group = 'me.honchkrow'
@@ -25,6 +26,12 @@ dependencies {
 
     compileOnly 'org.projectlombok:lombok:1.18.30' // Replace with latest version
     annotationProcessor 'org.projectlombok:lombok:1.18.30'
+
+    // HikariCP for connection pooling
+    implementation 'com.zaxxer:HikariCP:5.1.0'
+
+
+
 }
 
 tasks {
@@ -51,6 +58,13 @@ tasks.withType(JavaCompile).configureEach {
 
     if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
         options.release.set(targetJavaVersion)
+    }
+    shadowJar {
+        // Relocate libraries to avoid conflicts with other plugins
+        relocate 'com.zaxxer.hikari', 'me.honchkrow.thirdperson.libs.hikari'
+
+        archiveFileName.set("ThirdPerson.jar")
+        destinationDirectory.set(file("C:/Users/griff/OneDrive/Desktop/Minecraft/Server/1.21.8/plugins"))
     }
 }
 
