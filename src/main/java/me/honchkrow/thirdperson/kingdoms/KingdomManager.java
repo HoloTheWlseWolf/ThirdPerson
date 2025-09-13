@@ -37,7 +37,7 @@ public class KingdomManager {
     @Getter
     private final Set<ClaimedChunk> cleanedChunks = new HashSet<>();
 
-    private final int secondsBetweenDatabaseUpdates = 10;
+    private final int secondsBetweenDatabaseUpdates = 60;
 
     @Getter
     private final Map<ChunkCoordinates, ClaimedChunk> allClaimedChunksMap = new HashMap<>();
@@ -97,6 +97,7 @@ public class KingdomManager {
             List<Object> allValues = new ArrayList<>();
             allValues.add(rank.getKingdomID());
             allValues.add(rank.getRankName());
+            allValues.add(rank.getColor());
             allValues.add(rank.getRankLevel());
 
             for (KingdomPermission permission : KingdomPermission.values()) {
@@ -292,6 +293,7 @@ public class KingdomManager {
             for (Map<DatabaseColumn, Object> rankData : allRankQueries) {
                 int kingdomID = (int) rankData.get(DatabaseColumn.KINGDOM_ID);
                 String rankName = (String) rankData.get(DatabaseColumn.KINGDOM_RANK);
+                String color = (String) rankData.get(DatabaseColumn.COLOR);
                 int permissionLevel = (int) rankData.get(DatabaseColumn.PERMISSION_LEVEL);
                 int openChests = (int) rankData.get(DatabaseColumn.OPEN_CHEST_PERMISSION);
                 int breakBlocks = (int) rankData.get(DatabaseColumn.BREAK_BLOCK_PERMISSION);
@@ -309,6 +311,7 @@ public class KingdomManager {
 
                 KingdomRank rank = new KingdomRank(rankName, kingdomID);
                 rank.setRankLevel(permissionLevel);
+                rank.setColor(color);
                 rank.setPermissionLevel(KingdomPermission.OPEN_CHEST, openChests);
                 rank.setPermissionLevel(KingdomPermission.PLACE_BLOCKS, breakBlocks);
                 rank.setPermissionLevel(KingdomPermission.ACCESS_STRUCTURE, accessStructure);
@@ -324,7 +327,7 @@ public class KingdomManager {
                 rank.setPermissionLevel(KingdomPermission.CLAIM_CHUNKS, claimChunks);
 
                 Kingdom kingdom = getKingdom(kingdomID);
-                kingdom.addRank(rank);
+                kingdom.loadRank(rank);
                 number++;
             }
             Bukkit.getConsoleSender().sendMessage(Utils.tcc("&aSuccessfully loaded &7(" + number + ") &aKingdom Ranks."));
@@ -346,7 +349,7 @@ public class KingdomManager {
                 String rank = (String) memberData.get(DatabaseColumn.KINGDOM_RANK);
 
                 Kingdom kingdom = getKingdom(kingdomID);
-                kingdom.addMember(playerID, rank);
+                kingdom.loadMember(playerID, rank);
                 number++;
             }
             Bukkit.getConsoleSender().sendMessage(Utils.tcc("&aSuccessfully loaded &7(" + number + ") &aKingdom Members."));

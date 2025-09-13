@@ -72,14 +72,8 @@ public class Events implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e){
         Player p = e.getPlayer();
-        main.getClassManager().getPlayerManager().addPlayer(p, new KingdomPlayer(p.getUniqueId().toString()));
-        try {
-            DB.sendInsert(DatabaseTable.PLAYERS, false,
-                    p.getUniqueId().toString(),
-                    null, null);
-        } catch (SQLException ex) {
-            throw new RuntimeException(ex);
-        }
+        //Should create if they havent joined before.
+        main.getClassManager().getPlayerManager().loadPlayer(p.getUniqueId().toString());
     }
 
     @EventHandler

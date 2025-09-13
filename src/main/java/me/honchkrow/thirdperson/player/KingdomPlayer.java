@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import me.honchkrow.thirdperson.Monsters.Spirit;
 import me.honchkrow.thirdperson.ThirdPerson;
+import me.honchkrow.thirdperson.kingdoms.Kingdom;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -18,7 +19,6 @@ public class KingdomPlayer {
     private final String uuid;
 
     @Getter
-    @Setter
     private Integer kingdomID;
 
     @Getter
@@ -37,6 +37,19 @@ public class KingdomPlayer {
         }
         return null;
     }
+
+    public boolean hasKingdom(){
+        return !(kingdomID == null);
+    }
+    public Kingdom getKingdom(){
+        return hasKingdom() ? main.getClassManager().getKingdomManager().getKingdom(kingdomID) : null;
+    }
+
+    public void setKingdomID(Integer id){
+        this.kingdomID = id;
+        main.getClassManager().getPlayerManager().makePlayerDirty(this);
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

@@ -6,6 +6,7 @@ import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.checkerframework.checker.units.qual.A;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -113,8 +114,10 @@ public class Kingdom {
         members.put(uuid, member);
         markMemberDirty(member);
     }
-    public void loadMember(String playerID, String rank){
 
+    public void loadMember(String uuid, String rank){
+        KingdomMember member = new KingdomMember(uuid, kingdomID, rank);
+        members.put(uuid, member);
     }
 
     public void kickMember(String uuid){
@@ -126,11 +129,30 @@ public class Kingdom {
         markRankDirty(rank);
     }
 
+    public void loadRank(KingdomRank rank){
+        kingdomRanks.put(rank.getRankName(), rank);
+    }
+
     public void removeRank(String name){
     }
 
     public Set<String> getMemberUUIDS(){
         return members.keySet();
+    }
+
+    public List<KingdomMember> getMembersForRank(KingdomRank rank){
+        List<KingdomMember> list = new ArrayList<>();
+
+        for (KingdomMember member : members.values()){
+            if (member.getRank().equalsIgnoreCase(rank.getRankName())){
+                list.add(member);
+            }
+        }
+        return list;
+    }
+
+    public int getNumberOfMembers(){
+        return members.size();
     }
 
     public int getPermissionLevelForPlayer(Player p, KingdomPermission permission){

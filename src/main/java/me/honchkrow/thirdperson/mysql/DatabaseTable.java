@@ -116,6 +116,7 @@ public enum DatabaseTable {
             },
             buildColumn(DatabaseColumn.KINGDOM_ID, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
             buildColumn(DatabaseColumn.KINGDOM_RANK, ColumnFlag.NOT_NULL, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.COLOR),
             buildColumn(DatabaseColumn.PERMISSION_LEVEL),
             buildColumn(DatabaseColumn.OPEN_CHEST_PERMISSION),
             buildColumn(DatabaseColumn.BREAK_BLOCK_PERMISSION),

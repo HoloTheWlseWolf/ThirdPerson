@@ -44,7 +44,8 @@ public enum DatabaseColumn {
     MANAGE_RANKS_PERMISSION("manage_ranks", "INT"),
     SELL_LAND_PERMISSION("sell_land", "INT"),
     PURCHASE_LAND_PERMISSION("purchase_land", "INT"),
-    CLAIM_CHUNKS_PERMISSION("claim_chunks", "INT");
+    CLAIM_CHUNKS_PERMISSION("claim_chunks", "INT"),
+    COLOR("color", "VARCHAR(36)");
 
     @Getter
     private final String name;

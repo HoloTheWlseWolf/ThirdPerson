@@ -21,6 +21,10 @@ public class KingdomRank {
     @Setter
     private int kingdomID;
 
+
+    @Getter
+    @Setter private String color = "&e";
+
     public KingdomRank(String name, int kingdomID){
         this.rankName = name;
         this.kingdomID = kingdomID;
