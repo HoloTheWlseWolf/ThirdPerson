@@ -2,10 +2,15 @@ package me.honchkrow.thirdperson;
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
+import com.github.retrooper.packetevents.PacketEvents;
+import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
 import me.honchkrow.thirdperson.player.KingdomPlayer;
 import me.honchkrow.thirdperson.player.ThirdPersonController;
 import me.honchkrow.thirdperson.utils.Utils;
+import me.tofaa.entitylib.APIConfig;
+import me.tofaa.entitylib.EntityLib;
+import me.tofaa.entitylib.spigot.SpigotEntityLibPlatform;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -25,9 +30,25 @@ public final class ThirdPerson extends JavaPlugin {
     private ClassManager classManager;
 
     @Override
+    public void onLoad() {
+        // Initialize PacketEvents
+        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+        PacketEvents.getAPI().load();
+    }
+
+    @Override
     public void onEnable() {
         instance = this;
         protocolManager = ProtocolLibrary.getProtocolManager();
+        // Initialize PacketEvents
+        PacketEvents.getAPI().init();
+        SpigotEntityLibPlatform platform = new SpigotEntityLibPlatform(this);
+        APIConfig settings = new APIConfig(PacketEvents.getAPI())
+                .debugMode()
+                .tickTickables()
+                .usePlatformLogger();
+
+        EntityLib.init(platform, settings);
 
         classManager = new ClassManager(this);
         //Load All the classes/managers
@@ -46,13 +67,16 @@ public final class ThirdPerson extends JavaPlugin {
         if (classManager.getDatabaseManager() != null){
             classManager.getDatabaseManager().shutdown();
         }
+        // Terminate PacketEvents
+        PacketEvents.getAPI().terminate();
+        getLogger().info("ThirdPerson plugin disabled!");
     }
 
 
 
     public void handleReloadEnable(){
         for (Player ps : Bukkit.getOnlinePlayers()){
-            getClassManager().getPlayerManager().addPlayer(ps, new KingdomPlayer(ps.getUniqueId().toString()));
+            getClassManager().getPlayerManager().loadPlayer(ps.getUniqueId().toString());
         }
     }
     public void handleReloadDisable(){

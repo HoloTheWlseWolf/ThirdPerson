@@ -1,6 +1,7 @@
 package me.honchkrow.thirdperson.menu;
 
 import lombok.Getter;
+import lombok.Setter;
 import me.honchkrow.thirdperson.utils.Utils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -15,6 +16,7 @@ import java.util.function.Consumer;
 
 public class MenuItem {
     @Getter
+    @Setter
     private ItemStack item;
     @Getter
     private ItemMeta im;
@@ -74,7 +76,7 @@ public class MenuItem {
 
 
         for (String string : lines){
-            lore.add(Component.text(Utils.tcc(prefix + " " + string, '&')));
+            lore.add(Component.text(Utils.tcc(prefix + string, '&')));
         }
 
         im.lore(lore);

@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 public class KingdomCreate extends Menu {
     public KingdomCreate(Player owner, Menu parent) {
-        super(owner,3, parent);
+        super(owner,4, parent);
         setupInventory();
     }
 
@@ -22,7 +22,8 @@ public class KingdomCreate extends Menu {
         item.addSimpleLore("&7Creation cost for current location:");
         item.addSimpleLore(" &8| &7Forest Soul Affinity: &e&n1000 &mAF");
         item.setOnClick(e -> {
-            main.getClassManager().getKingdomManager().createKingdom("test", owner);
+            main.getClassManager().getKingdomManager().createKingdom(owner.getName() + "'s Kingdom", owner, owner.getLocation());
+            owner.closeInventory();
         });
         return item;
     }

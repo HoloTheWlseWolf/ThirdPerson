@@ -1,0 +1,49 @@
+######################################
+# Define the base Mob Stats Here     #
+# You must put a value for each of   #
+# the stats. Valid types are:        #
+# health, attack, defence,           #
+# ability-power, magic-resist        #
+# crit-chance, crit-damage           #
+######################################
+base-stats:
+  health: 123-150
+  attack: 10-15
+  defence: 5-7
+  ability-power: 1-2
+  magic-resist: 10-15
+  crit-chance: 10
+  crit-damage: 100
+  speed: 50
+######################################
+# Define skills here, can have none  #
+# or all, just add more rows         #
+# valid types: LABORER, INTELLIGENT  #
+# MAGICAL, ARTISAN, BURNING,         #
+# FREEZING, AQUATIC, RUNNER, FLYER   #
+######################################
+skills:
+  laborer: 1-2
+spawn:
+  mob-type: ZOMBIE
+  size: 1
+  name: "&a&lZombie"
+  conditions: # DAY, NIGHT, DUSK, DAWN, RAIN, CLEAR, THUNDER
+    - NIGHT
+  elements:
+    - FOREST
+  behaviors:
+    - AGGRESSIVE
+    - PASSIVE
+  rarity: COMMON # COMMON, UNCOMMON, RARE, EPIC, MYTHICAL, LEGENDARY
+######################################
+# Drops should generally be created  #
+# Through the in-game editor         #
+######################################
+drops:
+  common: {}
+  uncommon: {}
+  rare: {}
+  epic: {}
+  mythical: {}
+  legendary: {}

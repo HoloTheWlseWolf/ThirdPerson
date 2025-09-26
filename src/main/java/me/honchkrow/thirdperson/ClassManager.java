@@ -1,8 +1,10 @@
 package me.honchkrow.thirdperson;
 
 import lombok.Getter;
+import me.honchkrow.thirdperson.Monsters.SpiritManager;
 import me.honchkrow.thirdperson.commands.Commands;
 import me.honchkrow.thirdperson.events.Events;
+import me.honchkrow.thirdperson.holograms.HologramManager;
 import me.honchkrow.thirdperson.kingdoms.KingdomManager;
 import me.honchkrow.thirdperson.menu.MenuManager;
 import me.honchkrow.thirdperson.mysql.DatabaseManager;
@@ -34,7 +36,13 @@ public class ClassManager {
     private FileManager fileManager;
 
     @Getter
+    private SpiritManager spiritManager;
+
+    @Getter
     private Events events;
+
+    @Getter
+    private HologramManager hologramManager;
 
     public ClassManager(ThirdPerson main){
         this.main = main;
@@ -49,7 +57,9 @@ public class ClassManager {
         commands = new Commands();
         menuManager = new MenuManager();
         events = new Events();
+        hologramManager = new HologramManager();
         kingdomManager = new KingdomManager();
+        spiritManager = new SpiritManager();
     }
 
 
@@ -62,5 +72,6 @@ public class ClassManager {
     public void registerCommands(){
         Objects.requireNonNull(main.getCommand("thirdperson")).setExecutor(commands);
         Objects.requireNonNull(main.getCommand("menu")).setExecutor(commands);
+        Objects.requireNonNull(main.getCommand("adminmenu")).setExecutor(commands);
     }
 }

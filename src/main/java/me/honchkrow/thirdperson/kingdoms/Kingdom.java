@@ -15,7 +15,6 @@ public class Kingdom {
 
 
     private final ThirdPerson main = ThirdPerson.getInstance();
-    private final KingdomManager kingdomManager = main.getClassManager().getKingdomManager();;
 
 
     @Getter
@@ -174,7 +173,7 @@ public class Kingdom {
         ClaimedChunk chunk = new ClaimedChunk(x, y, kingdomID);
         ChunkCoordinates coordinates = new ChunkCoordinates(x, y);
         claimedChunks.put(coordinates, chunk);
-        kingdomManager.getAllClaimedChunksMap().put(coordinates, chunk);
+        main.getClassManager().getKingdomManager().getAllClaimedChunksMap().put(coordinates, chunk);
         markChunkDirty(chunk);
     }
 
@@ -182,31 +181,41 @@ public class Kingdom {
      * Should only be called when the kingdom/chunks are loading from the database.
      */
     public void loadClaimedChunk(ClaimedChunk chunk){
-        ChunkCoordinates coordinates = new ChunkCoordinates(chunk.getKingdomID(), chunk.getY());
+        ChunkCoordinates coordinates = new ChunkCoordinates(chunk.getX(), chunk.getY());
         claimedChunks.put(coordinates, chunk);
     }
 
     public void loadClaimedChunk(ChunkCoordinates coordinates, ClaimedChunk chunk){
         claimedChunks.put(coordinates, chunk);
     }
-    public void unClaimChunk(ChunkCoordinates coordinates){
-
+    public void unClaimChunk(int x, int y){
+        ChunkCoordinates coordinates = new ChunkCoordinates(x, y);
+        ClaimedChunk chunk = claimedChunks.get(coordinates);
+        if (chunk != null){
+            chunk.setKingdomID(null);
+            main.getClassManager().getKingdomManager().getAllClaimedChunksMap().remove(coordinates);
+            claimedChunks.remove(coordinates);
+            markChunkDirty(chunk);
+        }
     }
 
 
     public void markChunkDirty(ClaimedChunk... chunk){
-        kingdomManager.getDirtyChunks().addAll(List.of(chunk));
+        List.of(chunk).forEach(main.getClassManager().getKingdomManager().getDirtyChunks()::remove);
+        main.getClassManager().getKingdomManager().getDirtyChunks().addAll(List.of(chunk));
     }
 
     public void markMemberDirty(KingdomMember... member){
-        kingdomManager.getDirtyMembers().addAll(List.of(member));
+        List.of(member).forEach(main.getClassManager().getKingdomManager().getDirtyMembers()::remove);
+        main.getClassManager().getKingdomManager().getDirtyMembers().addAll(List.of(member));
     }
 
     public void markRankDirty(KingdomRank... rank){
-        kingdomManager.getDirtyRanks().addAll(List.of(rank));
+        List.of(rank).forEach(main.getClassManager().getKingdomManager().getDirtyRanks()::remove);
+        main.getClassManager().getKingdomManager().getDirtyRanks().addAll(List.of(rank));
     }
 
     public void markKingdomDirty(){
-        kingdomManager.markKingdomDirty(this);
+        main.getClassManager().getKingdomManager().markKingdomDirty(this);
     }
 }

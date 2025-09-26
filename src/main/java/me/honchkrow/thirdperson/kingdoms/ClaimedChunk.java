@@ -3,6 +3,8 @@ package me.honchkrow.thirdperson.kingdoms;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.Objects;
+
 public class ClaimedChunk {
     @Getter
     private final int x;
@@ -11,11 +13,11 @@ public class ClaimedChunk {
 
     @Getter
     @Setter
-    private int structureID;
+    private Integer structureID;
 
     @Getter
     @Setter
-    private int kingdomID;
+    private Integer kingdomID;
 
     @Getter
     @Setter
@@ -25,6 +27,19 @@ public class ClaimedChunk {
         this.x = x;
         this.y = y;
         this.kingdomID = kingdomID;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;                       // same reference
+        if (!(o instanceof ClaimedChunk)) return false;   // not same type
+        ClaimedChunk other = (ClaimedChunk) o;
+        return this.x == other.x && this.y == other.y;    // compare only coordinates
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(x, y);                        // hash only coordinates
     }
 
 }

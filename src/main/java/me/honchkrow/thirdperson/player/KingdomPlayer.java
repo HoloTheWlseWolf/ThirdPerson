@@ -1,8 +1,7 @@
 package me.honchkrow.thirdperson.player;
 
 import lombok.Getter;
-import lombok.Setter;
-import me.honchkrow.thirdperson.Monsters.Spirit;
+import me.honchkrow.thirdperson.Monsters.Element;
 import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.kingdoms.Kingdom;
 import org.bukkit.Bukkit;
@@ -24,7 +23,7 @@ public class KingdomPlayer {
     @Getter
     private final ThirdPersonController thirdPersonController;
 
-    private final Map<Spirit, Integer> spiritualAffinityMap = new HashMap<>();
+    private final Map<Element, Integer> spiritualAffinityMap = new HashMap<>();
 
     public KingdomPlayer(String uuid){
         this.uuid = uuid;

@@ -36,7 +36,7 @@ public class KingdomManage extends Menu {
         for (KingdomRank rank : kingdom.getKingdomRanks().values()){
             item.addSimpleLore(" &8| " + rank.getColor() + rank.getRankName() + " &7- " + kingdom.getMembersForRank(rank).size());
         }
-            item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's members.", "", 15);
+            item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's members.", "&8&o", 35);
 
         return item;
     }
@@ -46,7 +46,11 @@ public class KingdomManage extends Menu {
         item.setDisplayName("&a&l" + kingdom.getKingdomName());
         item.addSimpleLore("&7Stats");
         //TODO add kingdom stats
-        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's settings.", "", 15);
+        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's settings.", "&8&o", 35);
+        item.setOnClick(e -> {
+            KingdomDelete menu = new KingdomDelete(owner, this, kingdom);
+            main.getClassManager().getMenuManager().openMenu(owner, menu);
+        });
         return item;
     }
 
@@ -54,8 +58,11 @@ public class KingdomManage extends Menu {
         MenuItem item = new MenuItem(Material.FILLED_MAP);
         item.setDisplayName("&aKingdom Map");
         item.addSimpleLore("&7Currently owned chunks: &e" + kingdom.getClaimedChunks().size());
-        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's land.", "", 15);
-
+        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's land.", "&8&o", 35);
+        item.setOnClick(e -> {
+           KingdomMap menu = new KingdomMap(owner, this, kingdom);
+           main.getClassManager().getMenuManager().openMenu(owner, menu);
+        });
         return item;
     }
 
@@ -66,7 +73,7 @@ public class KingdomManage extends Menu {
         for (KingdomRank rank : kingdom.getKingdomRanks().values()){
             item.addSimpleLore("&8 | " + rank.getColor() + rank.getRankName() + ": &7Importance Level " + rank.getRankLevel());
         }
-        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's ranks.", "", 15);
+        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's ranks.", "&8&o", 35);
 
         return item;
     }
@@ -74,7 +81,7 @@ public class KingdomManage extends Menu {
     public MenuItem vault() {
         MenuItem item = new MenuItem(Material.VAULT);
         item.setDisplayName("&aKingdom Vault");
-        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's vault.", "", 15);
+        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's vault.", "&8&o", 35);
 
         return item;
     }
@@ -83,7 +90,7 @@ public class KingdomManage extends Menu {
         MenuItem item = new MenuItem(Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
         item.setDisplayName("&aKingdom Upgrades");
         //TODO: Add upgrade lore
-        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's upgrades.", "", 15);
+        item.addLongLore("&8&o(Left Click) View/Manage this Kingdom's upgrades.", "&8&o", 35);
 
         return item;
     }

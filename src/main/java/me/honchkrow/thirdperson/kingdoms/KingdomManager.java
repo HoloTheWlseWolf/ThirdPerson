@@ -6,9 +6,11 @@ import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.mysql.DB;
 import me.honchkrow.thirdperson.mysql.DatabaseColumn;
 import me.honchkrow.thirdperson.mysql.DatabaseTable;
+import me.honchkrow.thirdperson.player.KingdomPlayer;
 import me.honchkrow.thirdperson.utils.Utils;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.sql.SQLException;
@@ -37,7 +39,7 @@ public class KingdomManager {
     @Getter
     private final Set<ClaimedChunk> cleanedChunks = new HashSet<>();
 
-    private final int secondsBetweenDatabaseUpdates = 60;
+    private final int secondsBetweenDatabaseUpdates = 10;
 
     @Getter
     private final Map<ChunkCoordinates, ClaimedChunk> allClaimedChunksMap = new HashMap<>();
@@ -61,11 +63,17 @@ public class KingdomManager {
     }
 
     public void markKingdomDirty(Kingdom kingdom) {
+        dirtyKingdoms.remove(kingdom.getKingdomID());
         dirtyKingdoms.add(kingdom.getKingdomID());
     }
 
     public Kingdom getKingdom(int ID) {
         return kingdomMap.getOrDefault(ID, null);
+    }
+
+
+    public ClaimedChunk getClaimedChunk(ChunkCoordinates chunkCoordinates) {
+        return allClaimedChunksMap.getOrDefault(chunkCoordinates, null);
     }
 
     /**
@@ -85,6 +93,9 @@ public class KingdomManager {
     public void deleteKingdomMember(KingdomMember member) {
         try {
             //update the kingdom members id place
+            String uuid = member.getUuid();
+            KingdomPlayer kingdomPlayer = main.getClassManager().getPlayerManager().getCustomPlayer(uuid);
+            kingdomPlayer.setKingdomID(null);
             DB.sendDelete(DatabaseTable.KINGDOM_MEMBERS, Pair.of(DatabaseColumn.PLAYER_UUID, member.getUuid()));
             cleanedMembers.add(member);
         } catch (SQLException e) {
@@ -123,7 +134,12 @@ public class KingdomManager {
     public void updateClaimedChunk(ClaimedChunk chunk) {
         try {
             //update the kingdom members id place
-            DB.sendInsert(DatabaseTable.CLAIMED_CHUNKS, true, chunk.getX(), chunk.getY(), chunk.getKingdomID(), chunk.getStructureID(), chunk.getChunkOwnerUUID());
+            if (chunk.getKingdomID() == null) {
+                deleteClaimedChunk(chunk);
+            } else {
+                DB.sendInsert(DatabaseTable.CLAIMED_CHUNKS, true, chunk.getX(), chunk.getY(), chunk.getKingdomID(), chunk.getStructureID(), chunk.getChunkOwnerUUID());
+
+            }
             cleanedChunks.add(chunk);
         } catch (SQLException e) {
             throw new RuntimeException(e);
@@ -133,6 +149,7 @@ public class KingdomManager {
     public void deleteClaimedChunk(ClaimedChunk chunk) {
         try {
             //update the kingdom members id place
+            allClaimedChunksMap.remove(new ChunkCoordinates(chunk.getX(), chunk.getY()));
             DB.sendDelete(DatabaseTable.CLAIMED_CHUNKS, Pair.of(DatabaseColumn.CHUNK_X, chunk.getX()), Pair.of(DatabaseColumn.CHUNK_Y, chunk.getY()));
             cleanedChunks.add(chunk);
         } catch (SQLException e) {
@@ -150,12 +167,13 @@ public class KingdomManager {
         }
     }
 
-    public void createKingdom(String kingdomName, Player owner) {
+    public void createKingdom(String kingdomName, Player owner, Location loc) {
         owner.sendMessage(Component.text(kingdomMessage("Creating kingdom...")));
         Bukkit.getScheduler().runTaskAsynchronously(main, run -> {
             try {
                 int kingdomID = DB.sendInsert(DatabaseTable.KINGDOMS, true, kingdomName, owner.getUniqueId().toString(), "Super cool kingdom.");
                 Kingdom kingdom = new Kingdom(owner, kingdomID, true);
+                kingdom.claimChunk(loc.getChunk().getX(), loc.getChunk().getZ());
                 kingdomMap.put(kingdomID, kingdom);
                 main.getClassManager().getPlayerManager().getCustomPlayer(owner).setKingdomID(kingdomID);
                 owner.sendMessage(Component.text(kingdomMessage("Successfully created kingdom &e" + kingdomName)));
@@ -181,6 +199,7 @@ public class KingdomManager {
                     deleteKingdomRank(rank);
                 }
                 cleanedKingdoms.add(kingdomId);
+                kingdomMap.remove(kingdomId);
             } catch (SQLException e) {
                 throw new RuntimeException(e);
             }
@@ -269,13 +288,14 @@ public class KingdomManager {
                 int locX = (int) chunkData.get(DatabaseColumn.CHUNK_X);
                 int locY = (int) chunkData.get(DatabaseColumn.CHUNK_Y);
                 int kingdomID = (int) chunkData.get(DatabaseColumn.KINGDOM_ID);
-                int structureID = (int) chunkData.get(DatabaseColumn.STRUCTURE_ID);
+                Integer structureID = (Integer) chunkData.get(DatabaseColumn.STRUCTURE_ID);
                 String ownerUUID = (String) chunkData.get(DatabaseColumn.OWNER_UUID);
                 Kingdom kingdom = getKingdom(kingdomID);
                 ClaimedChunk chunk = new ClaimedChunk(locX, locY, kingdomID);
                 chunk.setStructureID(structureID);
                 chunk.setChunkOwnerUUID(ownerUUID);
                 kingdom.loadClaimedChunk(chunk);
+                allClaimedChunksMap.put(new ChunkCoordinates(chunk.getX(), chunk.getY()), chunk);
                 number++;
 
             }

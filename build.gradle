@@ -14,6 +14,9 @@ repositories {
         name = "papermc-repo"
         url = "https://repo.papermc.io/repository/maven-public/"
     }
+    maven { url = uri("https://repo.codemc.io/repository/maven-releases/") }
+    maven { url = uri("https://repo.codemc.io/repository/maven-snapshots/") }
+    maven { url 'https://maven.evokegames.gg/snapshots' }
 
 
     maven { url = "https://repo.dmulloy2.net/repository/public/" }
@@ -21,6 +24,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.8-R0.1-SNAPSHOT")
+    compileOnly("com.github.retrooper:packetevents-spigot:2.9.5")
 
     compileOnly 'net.dmulloy2:ProtocolLib:5.4.0'
 
@@ -29,6 +33,8 @@ dependencies {
 
     // HikariCP for connection pooling
     implementation 'com.zaxxer:HikariCP:5.1.0'
+
+    implementation 'me.tofaa.entitylib:spigot:+74871b3-SNAPSHOT'
 
 
 
@@ -62,6 +68,7 @@ tasks.withType(JavaCompile).configureEach {
     shadowJar {
         // Relocate libraries to avoid conflicts with other plugins
         relocate 'com.zaxxer.hikari', 'me.honchkrow.thirdperson.libs.hikari'
+        relocate 'me.tofaa.entitylib', 'me.honchkrow.thirdperson.libs.entitylib'
 
         archiveFileName.set("ThirdPerson.jar")
         destinationDirectory.set(file("C:/Users/griff/OneDrive/Desktop/Minecraft/Server/1.21.8/plugins"))
