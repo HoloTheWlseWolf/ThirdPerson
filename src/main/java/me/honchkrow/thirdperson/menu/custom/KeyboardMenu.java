@@ -18,7 +18,7 @@ public abstract class KeyboardMenu extends Menu {
     private ProtocolManager protocolManager = main.getProtocolManager();
 
     public KeyboardMenu(Player owner, int rows, Menu parentMenu) {
-        super(owner, rows, parentMenu);
+        super(owner, rows, parentMenu, "Keyboard Menu");
     }
 
     @Override

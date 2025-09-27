@@ -1,7 +1,7 @@
 package me.honchkrow.thirdperson.player;
 
 import lombok.Getter;
-import me.honchkrow.thirdperson.Monsters.Element;
+import me.honchkrow.thirdperson.monsters.Element;
 import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.kingdoms.Kingdom;
 import org.bukkit.Bukkit;

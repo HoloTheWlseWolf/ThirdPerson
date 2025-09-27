@@ -1,15 +1,14 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
 import it.unimi.dsi.fastutil.Pair;
-import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
-import me.honchkrow.thirdperson.Monsters.StatType;
+import me.honchkrow.thirdperson.monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.monsters.StatType;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 
 public class BaseStatEditor extends Menu {
@@ -17,7 +16,7 @@ public class BaseStatEditor extends Menu {
     private SpiritSpecies species;
 
     public BaseStatEditor(Player owner, Menu parentMenu, SpiritSpecies species) {
-        super(owner, 6, parentMenu);
+        super(owner, 6, parentMenu, "Edit Stats");
         this.species = species;
         addItems();
     }

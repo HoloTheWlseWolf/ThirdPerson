@@ -1,4 +1,4 @@
-package me.honchkrow.thirdperson.Monsters;
+package me.honchkrow.thirdperson.monsters;
 
 public enum StatType {
 

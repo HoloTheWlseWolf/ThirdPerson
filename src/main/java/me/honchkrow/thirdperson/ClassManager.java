@@ -1,7 +1,7 @@
 package me.honchkrow.thirdperson;
 
 import lombok.Getter;
-import me.honchkrow.thirdperson.Monsters.SpiritManager;
+import me.honchkrow.thirdperson.monsters.SpiritManager;
 import me.honchkrow.thirdperson.commands.Commands;
 import me.honchkrow.thirdperson.events.Events;
 import me.honchkrow.thirdperson.holograms.HologramManager;

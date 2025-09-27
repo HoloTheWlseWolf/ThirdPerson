@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 public class MainMenu extends Menu {
 
     public MainMenu(Player owner) {
-        super(owner, 6);
+        super(owner, 6, "Guide");
         setupMenu();
     }
 

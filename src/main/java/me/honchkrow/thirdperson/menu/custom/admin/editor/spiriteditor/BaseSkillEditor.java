@@ -1,9 +1,8 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
 import it.unimi.dsi.fastutil.Pair;
-import me.honchkrow.thirdperson.Monsters.SkillType;
-import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
-import me.honchkrow.thirdperson.Monsters.StatType;
+import me.honchkrow.thirdperson.monsters.SkillType;
+import me.honchkrow.thirdperson.monsters.SpiritSpecies;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import org.bukkit.Bukkit;
@@ -17,7 +16,7 @@ public class BaseSkillEditor extends Menu {
     private SpiritSpecies species;
 
     public BaseSkillEditor(Player owner, Menu parentMenu, SpiritSpecies species) {
-        super(owner, 6, parentMenu);
+        super(owner, 6, parentMenu, "Edit Skills");
         this.species = species;
         addItems();
     }

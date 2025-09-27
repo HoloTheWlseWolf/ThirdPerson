@@ -1,7 +1,6 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
-import it.unimi.dsi.fastutil.Pair;
-import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.monsters.SpiritSpecies;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import me.honchkrow.thirdperson.utils.Utils;
@@ -19,7 +18,7 @@ public class MobTypeEditor extends Menu {
     private SpiritSpecies species;
 
     public MobTypeEditor(Player owner, Menu parentMenu, SpiritSpecies species) {
-        super(owner, 6, parentMenu, 99999);
+        super(owner, 6, parentMenu, 99999, "Edit Mob Type");
         this.species = species;
         addItems();
     }

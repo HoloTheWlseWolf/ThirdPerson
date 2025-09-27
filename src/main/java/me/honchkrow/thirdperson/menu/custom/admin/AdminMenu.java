@@ -3,15 +3,12 @@ package me.honchkrow.thirdperson.menu.custom.admin;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor.SpeciesListMenu;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Pig;
 import org.bukkit.entity.Player;
 
 public class AdminMenu extends Menu {
     public AdminMenu(Player owner) {
-        super(owner, 6);
+        super(owner, 6, "Admin Menu");
         addItems();
     }
 
@@ -43,8 +40,6 @@ public class AdminMenu extends Menu {
     }
 
     public void debugFunction(){
-        Entity ent = owner.getLocation().getWorld().spawn(owner.getLocation(), Pig.class);
 
-        main.getClassManager().getHologramManager().createNewNameTag(owner.getLocation(), ent, "&a&lBig Pig", "&710/10 &c&lHP", "&7&oLevel 2");
     }
 }

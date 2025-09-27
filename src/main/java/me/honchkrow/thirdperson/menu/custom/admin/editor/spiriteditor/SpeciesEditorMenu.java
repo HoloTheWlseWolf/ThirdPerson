@@ -1,14 +1,14 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
-import me.honchkrow.thirdperson.Monsters.Rarity;
-import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.monsters.Rarity;
+import me.honchkrow.thirdperson.monsters.Spirit;
+import me.honchkrow.thirdperson.monsters.SpiritSpecies;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import me.honchkrow.thirdperson.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -21,7 +21,7 @@ public class SpeciesEditorMenu extends Menu {
     private final SpiritSpecies species;
 
     public SpeciesEditorMenu(Player owner, Menu parentMenu, SpiritSpecies species) {
-        super(owner, 6, parentMenu);
+        super(owner, 6, parentMenu, species.getName());
         this.species = species;
         addItems();
     }
@@ -37,6 +37,7 @@ public class SpeciesEditorMenu extends Menu {
         addMenuItem(7, editElements());
         addMenuItem(8, editBehaviors());
         addMenuItem(9, editRarity());
+        addMenuItem(31, spawnEntity());
         populateInventory();
     }
 
@@ -95,6 +96,9 @@ public class SpeciesEditorMenu extends Menu {
     public MenuItem editName(){
         MenuItem item = new MenuItem(Material.NAME_TAG);
         item.setDisplayName("&a&lEdit Name");
+        item.setOnClick(e ->{
+           main.getClassManager().getMenuManager().sendTextInputRequest(owner, new EditSpiritNameMenu(this, owner, species), "Edit Name");
+        });
         return item;
     }
     public MenuItem editSpawnConditions(){
@@ -145,6 +149,16 @@ public class SpeciesEditorMenu extends Menu {
             }
             species.setRarity(rarities.get(currentIndex));
             addItems();
+        });
+        return item;
+    }
+
+    public MenuItem spawnEntity(){
+        MenuItem item = new MenuItem(getMaterialForEntityType(species.getEntityType()));
+        item.setDisplayName("&aSpawn Entity");
+        item.setOnClick(e ->{
+            Spirit spirit = main.getClassManager().getSpiritManager().createFreshSpiritData(species, 50);
+            main.getClassManager().getSpiritManager().spawnSpirit(spirit, owner.getLocation());
         });
         return item;
     }

@@ -17,7 +17,7 @@ public enum DatabaseColumn {
     DATE_TIME("associated_date", "DATETIME"),
     PLAYER_UUID("player_uuid", "VARCHAR(36)"),
     KINGDOM_RANK("kingdom_rank", "VARCHAR(36)"),
-    MONSTER_ID("monster_id", "INT"),
+    MONSTER_ID("monster_id", "VARCHAR(36)"),
     SPECIES("species", "VARCHAR(36)"),
     MONSTER_NAME("monster_name", "VARCHAR(36)"),
     EXP("exp", "INT"),

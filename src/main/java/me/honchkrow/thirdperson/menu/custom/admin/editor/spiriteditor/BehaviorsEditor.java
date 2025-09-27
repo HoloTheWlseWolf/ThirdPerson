@@ -1,8 +1,7 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
-import me.honchkrow.thirdperson.Monsters.Element;
-import me.honchkrow.thirdperson.Monsters.SpiritBehavior;
-import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.monsters.SpiritBehavior;
+import me.honchkrow.thirdperson.monsters.SpiritSpecies;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import org.bukkit.Material;
@@ -13,7 +12,7 @@ public class BehaviorsEditor extends Menu {
     private SpiritSpecies species;
 
     public BehaviorsEditor(Player owner, Menu parentMenu, SpiritSpecies species) {
-        super(owner, 6, parentMenu, 99999);
+        super(owner, 6, parentMenu, 99999, "Edit Behaviors");
         this.species = species;
         addItems();
     }

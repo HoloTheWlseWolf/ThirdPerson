@@ -12,7 +12,7 @@ public class KingdomManage extends Menu {
     private final Kingdom kingdom;
 
     public KingdomManage(Player owner, Menu parent, Kingdom kingdom) {
-        super(owner, 6, parent);
+        super(owner, 6, parent, kingdom.getKingdomName());
         this.kingdom = kingdom;
 
         setupInventory();

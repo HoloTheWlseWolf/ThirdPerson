@@ -1,6 +1,6 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
-import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.monsters.SpiritSpecies;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import me.honchkrow.thirdperson.utils.Utils;
@@ -16,7 +16,7 @@ public class SpeciesListMenu extends Menu {
 
 
     public SpeciesListMenu(Player owner, Menu parentMenu) {
-        super(owner, 6, parentMenu, 9999);
+        super(owner, 6, parentMenu, 9999,"Edit Species");
         addItems();
     }
 
@@ -33,6 +33,7 @@ public class SpeciesListMenu extends Menu {
                     slot++;
                     startIndex++;
                 } else {
+                    addMenuItem(slot, newSpecies());
                     break;
                 }
             }
@@ -45,6 +46,7 @@ public class SpeciesListMenu extends Menu {
         MenuItem item = new MenuItem(getMaterialForEntityType(species.getEntityType()));
 
         item.setDisplayName(species.getName());
+        item.addSimpleLore("&7ID: " + species.getId());
         item.addSimpleLore("Left Click To Edit");
         item.setOnClick(e -> {
            SpeciesEditorMenu menu = new SpeciesEditorMenu(owner, this, species);
@@ -53,6 +55,15 @@ public class SpeciesListMenu extends Menu {
         return item;
     }
 
+
+    public MenuItem newSpecies(){
+        MenuItem item = new MenuItem(Material.PAPER);
+        item.setDisplayName("&a&lCreate New Species");
+        item.setOnClick(e -> {
+           main.getClassManager().getMenuManager().sendTextInputRequest(owner, new NewSpeciesSignMenu(this, owner), "&a&lSpecies Name?");
+        });
+        return item;
+    }
 
     public Material getMaterialForEntityType(EntityType type){
         try {

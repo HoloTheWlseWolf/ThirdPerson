@@ -24,7 +24,7 @@ public class KingdomMap extends Menu {
 
 
     public KingdomMap(Player owner, Menu parent, Kingdom kingdom) {
-        super(owner, 6, parent);
+        super(owner, 6, parent, kingdom.getKingdomName() + "'s Land");
         this.kingdom = kingdom;
         centerChunk = owner.getLocation().getChunk();
         addItems();

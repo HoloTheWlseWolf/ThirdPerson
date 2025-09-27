@@ -11,7 +11,7 @@ public class KingdomDelete extends Menu {
     private Kingdom kingdom;
 
     public KingdomDelete(Player owner, Menu parentMenu, Kingdom kingdom) {
-        super(owner, 4, parentMenu);
+        super(owner, 4, parentMenu, "Delete This Kingdom");
         this.kingdom = kingdom;
         addItems();
     }

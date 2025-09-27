@@ -3,8 +3,10 @@ package me.honchkrow.thirdperson;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import lombok.Getter;
+import me.honchkrow.thirdperson.events.PacketListeners;
 import me.honchkrow.thirdperson.player.KingdomPlayer;
 import me.honchkrow.thirdperson.player.ThirdPersonController;
 import me.honchkrow.thirdperson.utils.Utils;
@@ -39,9 +41,10 @@ public final class ThirdPerson extends JavaPlugin {
     @Override
     public void onEnable() {
         instance = this;
+        PacketEvents.getAPI().getEventManager().registerListener(new PacketListeners(), PacketListenerPriority.NORMAL);
+        PacketEvents.getAPI().init();
         protocolManager = ProtocolLibrary.getProtocolManager();
         // Initialize PacketEvents
-        PacketEvents.getAPI().init();
         SpigotEntityLibPlatform platform = new SpigotEntityLibPlatform(this);
         APIConfig settings = new APIConfig(PacketEvents.getAPI())
                 .debugMode()

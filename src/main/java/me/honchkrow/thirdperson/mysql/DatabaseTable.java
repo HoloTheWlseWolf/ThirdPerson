@@ -40,8 +40,8 @@ public enum DatabaseTable {
     MONSTERS(new ForeignKey[]{
                 foreignKey(DatabaseColumn.OWNER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.CASCADE)
             },
-            buildColumn(DatabaseColumn.MONSTER_ID, ColumnFlag.AUTO_INCREMENT, ColumnFlag.PRIMARY_KEY),
-            buildColumn(DatabaseColumn.OWNER_UUID, ColumnFlag.NOT_NULL),
+            buildColumn(DatabaseColumn.MONSTER_ID, ColumnFlag.PRIMARY_KEY),
+            buildColumn(DatabaseColumn.OWNER_UUID),
             buildColumn(DatabaseColumn.SPECIES, ColumnFlag.NOT_NULL),
             buildColumn(DatabaseColumn.MONSTER_NAME),
             buildColumn(DatabaseColumn.EXP, ColumnFlag.DEFAULT_0),

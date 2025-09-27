@@ -1,13 +1,11 @@
-package me.honchkrow.thirdperson.Monsters;
+package me.honchkrow.thirdperson.monsters;
 
-import com.comphenix.protocol.PacketType;
-import com.comphenix.protocol.events.PacketContainer;
-import com.comphenix.protocol.wrappers.WrappedChatComponent;
-import com.comphenix.protocol.wrappers.WrappedDataValue;
-import com.comphenix.protocol.wrappers.WrappedDataWatcher;
 import it.unimi.dsi.fastutil.Pair;
 import lombok.Getter;
 import me.honchkrow.thirdperson.ThirdPerson;
+import me.honchkrow.thirdperson.mysql.DB;
+import me.honchkrow.thirdperson.mysql.DatabaseColumn;
+import me.honchkrow.thirdperson.mysql.DatabaseTable;
 import me.honchkrow.thirdperson.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -17,17 +15,15 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.checkerframework.checker.units.qual.A;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Type;
 import java.nio.file.Files;
+import java.sql.SQLException;
 import java.util.*;
 import java.util.jar.JarFile;
 
@@ -35,16 +31,22 @@ public class SpiritManager {
 
     private final ThirdPerson main = ThirdPerson.getInstance();
     @Getter
-    private final Set<Spirit> dirtyMonsters = new HashSet<>();
-
-
-    private final Map<Entity, Spirit> liveMonsters = new HashMap<>();
-
+    private final Set<String> dirtyMonsters = new HashSet<>();
     @Getter
     private final Map<String, SpiritSpecies> spiritSpeciesMap = new HashMap<>();
+    @Getter
+    private final Map<String, Spirit> spirits = new HashMap<>();
+
+    private final long DATABASE_UPDATE_INTERVAL = 10; //seconds
+
+    private final NamespacedKey spiritUUIDKey;
 
     public SpiritManager() {
+        spiritUUIDKey = new NamespacedKey(main, "SPIRIT-ID");
         setupSpiritsFolder();
+        Bukkit.getScheduler().runTaskTimer(main, run ->{
+            asyncCleanDirtySpiritsToDatabase();
+        }, DATABASE_UPDATE_INTERVAL * 20, DATABASE_UPDATE_INTERVAL * 20);
     }
 
 
@@ -56,9 +58,108 @@ public class SpiritManager {
 
                 }
         );
-        liveMonsters.put(spawned, spirit);
-
+        String speciesName = "&a&l" + spirit.getSpiritSpecies().getName();
+        main.getClassManager().getHologramManager().createNewNameTag(loc, spawned, speciesName, "&7Level. " + spirit.getLevel());
+        spawned.getPersistentDataContainer().set(spiritUUIDKey, PersistentDataType.STRING, spirit.getSpiritUUID());
         return spawned;
+    }
+
+    public Spirit createFreshSpiritData(SpiritSpecies species, int level){
+        String uuid = getRandomMonsterUUID();
+        Spirit spirit = new Spirit(species, uuid);
+        spirit.setLevel(level);
+        return spirit;
+    }
+
+    public void loadSpirit(Map<DatabaseColumn, Object> queriedResults){
+        String ownerUUID = (String) queriedResults.get(DatabaseColumn.OWNER_UUID);
+        String monsterUUID = (String) queriedResults.get(DatabaseColumn.MONSTER_ID);
+        String speciesID = (String) queriedResults.get(DatabaseColumn.SPECIES);
+        String name = (String) queriedResults.get(DatabaseColumn.MONSTER_NAME);
+        int exp = (int) queriedResults.get(DatabaseColumn.EXP);
+        int health = (int) queriedResults.get(DatabaseColumn.HEALTH);
+        String personality = (String) queriedResults.get(DatabaseColumn.PERSONALITY);
+        int size = (int) queriedResults.get(DatabaseColumn.SIZE);
+        int bondExp = (int) queriedResults.get(DatabaseColumn.TRAINER_BOND_EXP);
+
+        Spirit spirit = new Spirit(getSpecies(speciesID), monsterUUID);
+        spirit.setOwnerUUID(ownerUUID);
+        spirit.setName(name);
+        spirit.setExp(exp);
+        spirit.setCurrentHealth(health);
+        spirit.setBehavior(SpiritBehavior.valueOf(personality));
+        spirit.setSize(size);
+
+        spirits.put(monsterUUID, spirit);
+
+    }
+
+    public void loadAllSpiritsFromMysql(){
+        try {
+            List<Map<DatabaseColumn, Object>> allSpiritQueries =
+                    DB.sendMultiLineQuery(DatabaseTable.MONSTERS, new DatabaseColumn[]{DatabaseColumn.ALL});
+            for (Map<DatabaseColumn, Object> monsterData : allSpiritQueries) {
+                loadSpirit(monsterData);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void asyncCleanDirtySpiritsToDatabase(){
+        Bukkit.getScheduler().runTaskAsynchronously(main, run ->{
+            int amount = 0;
+            List<String> cleanedSpirits = new ArrayList<>();
+            for (String id : dirtyMonsters){
+                Spirit spirit = spirits.get(id);
+                if (spirit != null){
+                    try {
+                        saveSpiritInMysql(spirit);
+                        cleanedSpirits.add(id);
+                        amount++;
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                }
+            }
+            Bukkit.getConsoleSender().sendMessage(Utils.tcc(
+                    "&aSuccessfully saved &7" + amount
+                            + " &aspirits to the database with &7" + dirtyMonsters.size() + " &afailures."));
+        });
+    }
+
+    public String getRandomMonsterUUID(){
+        UUID uuid = UUID.randomUUID();
+        while (spirits.containsKey(uuid.toString())){
+            uuid = UUID.randomUUID();
+        }
+        return uuid.toString();
+    }
+
+    public boolean isSpiritEntity(Entity ent){
+        PersistentDataContainer container = ent.getPersistentDataContainer();
+        assert spiritUUIDKey != null;
+        if (container.has(spiritUUIDKey)){
+            return true;
+        }
+        return false;
+    }
+
+    public void saveSpiritInMysql(Spirit spirit) throws SQLException {
+        String owner = spirit.getOwnerUUID();
+
+            int monsterID = DB.sendInsert(DatabaseTable.MONSTERS, true,
+                    getRandomMonsterUUID(), // Monster ID
+                    owner, //Owner Uuid
+                    spirit.getSpiritSpeciesID(), //Species ID
+                    spirit.getName(), //Custom Name
+                    spirit.getExp(), //EXp
+                    spirit.getCurrentHealth(), //HP
+                    null, // Inventory
+                    spirit.getBehavior(), // Personality
+                    spirit.getSize(), // Size
+                    0);
+
     }
 
 
@@ -143,7 +244,7 @@ public class SpiritManager {
             return;
         }
 
-        try (InputStream in = main.getResource("do-not-delete.yml")) {
+        try (InputStream in = main.getResource("spirits/do-not-delete.yml")) {
             if (in == null) {
                 Bukkit.getLogger().severe("Template file do-not-delete.yml is missing from resources!");
                 return;
@@ -155,6 +256,8 @@ public class SpiritManager {
             Bukkit.getLogger().severe("Failed to create spirit config for " + spiritName);
             e.printStackTrace();
         }
+        SpiritSpecies spirit = loadSpiritFromFile(targetFile);
+        registerSpecies(spirit.getId(),spirit);
     }
 
     public void registerSpecies(String id, SpiritSpecies species) {

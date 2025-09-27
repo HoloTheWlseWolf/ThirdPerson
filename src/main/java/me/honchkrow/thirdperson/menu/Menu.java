@@ -46,40 +46,48 @@ public abstract class Menu {
     private int currentPage = 0;
 
 
+    protected String title = "Menu";
+
+
     public void addItems() {
 
     }
 
     ;
 
-    public Menu(Player owner, int rows) {
+    public Menu(Player owner, int rows, String title) {
         this.owner = owner;
-        inventory = Bukkit.getServer().createInventory(null, rows * 9);
+        this.title = title;
+        inventory = Bukkit.getServer().createInventory(null, rows * 9, Component.text(Utils.tcc(title)));
+
         size = rows * 9;
         addButtons();
     }
 
-    public Menu(Player owner, int rows, Menu parentMenu) {
+    public Menu(Player owner, int rows, Menu parentMenu, String title) {
         this.owner = owner;
         this.parentMenu = parentMenu;
-        inventory = Bukkit.getServer().createInventory(null, rows * 9);
+        this.title = title;
+        inventory = Bukkit.getServer().createInventory(null, rows * 9, Component.text(Utils.tcc(title)));
         size = rows * 9;
         addButtons();
     }
 
-    public Menu(Player owner, int rows, Menu parentMenu, int pages) {
+    public Menu(Player owner, int rows, Menu parentMenu, int pages, String title) {
         this.owner = owner;
         this.numberOfPages = pages;
+        this.title = title;
         this.parentMenu = parentMenu;
-        inventory = Bukkit.getServer().createInventory(null, rows * 9);
+        inventory = Bukkit.getServer().createInventory(null, rows * 9, Component.text(Utils.tcc(title)));
         size = rows * 9;
         addButtons();
     }
 
-    public Menu(Player owner, int rows, int pages) {
+    public Menu(Player owner, int rows, int pages, String title) {
         this.owner = owner;
         this.numberOfPages = pages;
-        inventory = Bukkit.getServer().createInventory(null, rows * 9);
+        this.title = title;
+        inventory = Bukkit.getServer().createInventory(null, rows * 9, Component.text(Utils.tcc(title)));
         size = rows * 9;
         addButtons();
     }
@@ -203,6 +211,7 @@ public abstract class Menu {
             if (parentMenu != null) {
                 owner.closeInventory();
                 main.getClassManager().getMenuManager().openMenu(owner, parentMenu);
+                parentMenu.addItems();
             }
         });
         return item;

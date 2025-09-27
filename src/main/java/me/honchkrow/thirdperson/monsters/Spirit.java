@@ -1,9 +1,8 @@
-package me.honchkrow.thirdperson.Monsters;
+package me.honchkrow.thirdperson.monsters;
 
 import lombok.Getter;
 import lombok.Setter;
 import me.honchkrow.thirdperson.ThirdPerson;
-import me.honchkrow.thirdperson.player.KingdomPlayer;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -20,43 +19,49 @@ public class Spirit {
      * This is the ID to correlate with the unique id stored in the database
      */
     @Getter
-    private Integer spiritUUID;
+    private String spiritUUID;
     @Getter
+    @Setter
     private String ownerUUID;
 
     @Getter
+    @Setter
+    private int currentHealth = 10;
+
+    @Getter
+    @Setter
+    private SpiritBehavior behavior;
+
+    @Getter
+    @Setter
     private int level = 1;
 
     @Getter
+    @Setter
+    private int size  = 1;
+
+    @Getter
+    @Setter
     private int exp = 0;
 
+    @Getter
+    @Setter
+    private String name;
 
     private final Map<StatType, Integer> statMap = new HashMap<>();
 
 
 
 
-    public Spirit(String spiritSpeciesID, int spiritID){
-        this.spiritSpeciesID = spiritSpeciesID;
+    public Spirit(SpiritSpecies spiritSpecies, String spiritID){
+        this.spiritSpecies = spiritSpecies;
+        this.spiritSpeciesID = spiritSpecies.getId();
+
         this.spiritUUID = spiritID;
-        spiritSpecies = main.getClassManager().getSpiritManager().getSpecies(spiritSpeciesID);
     }
-    public Spirit(String spiritSpeciesID){
-        this.spiritSpeciesID = spiritSpeciesID;
-        this.spiritUUID = 0;
-        spiritSpecies = main.getClassManager().getSpiritManager().getSpecies(spiritSpeciesID);
-    }
-
-    public void setOwnerUUID(String uuid){
-        ownerUUID = uuid;
-        markDirty();
-    }
-
-
 
     public void markDirty(){
-        main.getClassManager().getSpiritManager().getDirtyMonsters().remove(this);
-        main.getClassManager().getSpiritManager().getDirtyMonsters().add(this);
+        main.getClassManager().getSpiritManager().getDirtyMonsters().add(spiritUUID);
     }
 
     @Override

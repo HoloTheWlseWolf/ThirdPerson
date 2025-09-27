@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 public class KingdomCreate extends Menu {
     public KingdomCreate(Player owner, Menu parent) {
-        super(owner,4, parent);
+        super(owner,4, parent, "Create A Kingdom");
         setupInventory();
     }
 
