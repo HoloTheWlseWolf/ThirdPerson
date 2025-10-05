@@ -26,7 +26,7 @@ public abstract class Menu {
     protected Player owner;
 
     @Getter
-    private Inventory inventory;
+    protected Inventory inventory;
 
     private int backPageSlotsFromEnd = 6;
     private int nextPageSlotsFromEnd = 4;

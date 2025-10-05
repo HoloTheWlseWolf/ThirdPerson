@@ -1,8 +1,8 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
-import me.honchkrow.thirdperson.monsters.Rarity;
-import me.honchkrow.thirdperson.monsters.Spirit;
-import me.honchkrow.thirdperson.monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.Monsters.Rarity;
+import me.honchkrow.thirdperson.Monsters.Spirit;
+import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import me.honchkrow.thirdperson.utils.Utils;
@@ -157,7 +157,7 @@ public class SpeciesEditorMenu extends Menu {
         MenuItem item = new MenuItem(getMaterialForEntityType(species.getEntityType()));
         item.setDisplayName("&aSpawn Entity");
         item.setOnClick(e ->{
-            Spirit spirit = main.getClassManager().getSpiritManager().createFreshSpiritData(species, 50);
+            Spirit spirit = main.getClassManager().getSpiritManager().createFreshSpiritData(species, 2);
             main.getClassManager().getSpiritManager().spawnSpirit(spirit, owner.getLocation());
         });
         return item;

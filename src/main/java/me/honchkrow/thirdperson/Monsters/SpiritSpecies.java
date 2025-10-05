@@ -1,4 +1,4 @@
-package me.honchkrow.thirdperson.monsters;
+package me.honchkrow.thirdperson.Monsters;
 
 import it.unimi.dsi.fastutil.Pair;
 import lombok.Getter;

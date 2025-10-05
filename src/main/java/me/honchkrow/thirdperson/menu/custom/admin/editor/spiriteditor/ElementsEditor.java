@@ -1,7 +1,7 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
-import me.honchkrow.thirdperson.monsters.Element;
-import me.honchkrow.thirdperson.monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.Monsters.Element;
+import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import org.bukkit.Material;

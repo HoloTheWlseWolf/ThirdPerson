@@ -1,8 +1,8 @@
 package me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor;
 
 import it.unimi.dsi.fastutil.Pair;
-import me.honchkrow.thirdperson.monsters.SpiritSpecies;
-import me.honchkrow.thirdperson.monsters.StatType;
+import me.honchkrow.thirdperson.Monsters.SpiritSpecies;
+import me.honchkrow.thirdperson.Monsters.StatType;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import org.bukkit.Bukkit;

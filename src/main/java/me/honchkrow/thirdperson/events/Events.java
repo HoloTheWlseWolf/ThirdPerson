@@ -3,6 +3,7 @@ package me.honchkrow.thirdperson.events;
 import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.events.*;
 import it.unimi.dsi.fastutil.Pair;
+import me.honchkrow.thirdperson.Monsters.Spirit;
 import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.kingdoms.ChunkCoordinates;
 import me.honchkrow.thirdperson.kingdoms.ClaimedChunk;
@@ -16,16 +17,19 @@ import me.honchkrow.thirdperson.player.InputDirection;
 import me.honchkrow.thirdperson.utils.Utils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+import net.kyori.adventure.title.TitlePart;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.entity.EntityInteractEvent;
+import org.bukkit.event.player.*;
 
 import java.lang.reflect.Field;
 import java.sql.SQLException;
@@ -93,6 +97,24 @@ public class Events implements Listener {
     }
 
     @EventHandler
+    public void onEntityInteract(PlayerInteractEntityEvent e){
+        if (main.getClassManager().getSpiritManager().isSpirit(e.getRightClicked())){
+            Spirit spirit = main.getClassManager().getSpiritManager().getSpirit(e.getRightClicked());
+            spirit.openInventory(e.getPlayer());
+        }
+    }
+
+    @EventHandler
+    public void onEntityDamage(EntityDamageByEntityEvent e){
+        if (e.getDamager() instanceof Player){
+            if (main.getClassManager().getSpiritManager().isSpirit(e.getEntity())){
+                Spirit spirit = main.getClassManager().getSpiritManager().getSpirit(e.getEntity());
+                spirit.addTorpor(1);
+            }
+        }
+    }
+
+    @EventHandler
     public void onMove(PlayerMoveEvent e) {
         if (e.getFrom().getX() == e.getTo().getX() && e.getFrom().getZ() == e.getTo().getZ()) {
             return;
@@ -134,6 +156,7 @@ public class Events implements Listener {
             }
         }
     }
+
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {

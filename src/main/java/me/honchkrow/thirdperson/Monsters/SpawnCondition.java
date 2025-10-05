@@ -1,4 +1,4 @@
-package me.honchkrow.thirdperson.monsters;
+package me.honchkrow.thirdperson.Monsters;
 
 public enum SpawnCondition {
 

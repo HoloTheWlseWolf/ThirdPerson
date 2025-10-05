@@ -1,20 +1,28 @@
-package me.honchkrow.thirdperson.monsters;
+package me.honchkrow.thirdperson.Monsters;
 
+import com.destroystokyo.paper.entity.ai.VanillaGoal;
 import it.unimi.dsi.fastutil.Pair;
 import lombok.Getter;
+import me.honchkrow.thirdperson.Monsters.pathfinders.SpiritGoalUnconscious;
+import me.honchkrow.thirdperson.Monsters.pathfinders.SpiritLookGoal;
+import me.honchkrow.thirdperson.Monsters.pathfinders.SpiritWanderGoal;
 import me.honchkrow.thirdperson.ThirdPerson;
 import me.honchkrow.thirdperson.mysql.DB;
 import me.honchkrow.thirdperson.mysql.DatabaseColumn;
 import me.honchkrow.thirdperson.mysql.DatabaseTable;
+import me.honchkrow.thirdperson.serialization.Serializers;
 import me.honchkrow.thirdperson.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -32,8 +40,10 @@ public class SpiritManager {
     private final ThirdPerson main = ThirdPerson.getInstance();
     @Getter
     private final Set<String> dirtyMonsters = new HashSet<>();
+
     @Getter
     private final Map<String, SpiritSpecies> spiritSpeciesMap = new HashMap<>();
+
     @Getter
     private final Map<String, Spirit> spirits = new HashMap<>();
 
@@ -44,57 +54,86 @@ public class SpiritManager {
     public SpiritManager() {
         spiritUUIDKey = new NamespacedKey(main, "SPIRIT-ID");
         setupSpiritsFolder();
-        Bukkit.getScheduler().runTaskTimer(main, run ->{
+        Bukkit.getScheduler().runTaskTimer(main, run -> {
             asyncCleanDirtySpiritsToDatabase();
         }, DATABASE_UPDATE_INTERVAL * 20, DATABASE_UPDATE_INTERVAL * 20);
+    }
+
+    public Spirit getSpirit(Entity entity){
+        PersistentDataContainer container = entity.getPersistentDataContainer();
+        String spiritID = container.get(spiritUUIDKey, PersistentDataType.STRING);
+        return spirits.get(spiritID);
+    }
+
+    public boolean isSpirit(Entity entity){
+        PersistentDataContainer container = entity.getPersistentDataContainer();
+        return container.has(spiritUUIDKey);
     }
 
 
     public Entity spawnSpirit(Spirit spirit, Location loc) {
         assert spirit.getSpiritSpecies().getEntityType().getEntityClass() != null;
-        Entity spawned = loc.getWorld().spawn(loc,
+        Mob spawned = (Mob) loc.getWorld().spawn(loc,
                 spirit.getSpiritSpecies().getEntityType().getEntityClass(),
                 entity -> {
-
+                    ((Mob)entity).getAttribute(Attribute.SCALE).setBaseValue((double) spirit.getSize());
                 }
         );
+        Bukkit.getMobGoals().removeAllGoals(spawned);
+        Bukkit.getMobGoals().addGoal(spawned, 0, new SpiritGoalUnconscious<>(spawned, spirit, loc));
+        Bukkit.getMobGoals().addGoal(spawned, 1, new SpiritWanderGoal<>(spawned, spirit));
+        Bukkit.getMobGoals().addGoal(spawned, 1, new SpiritLookGoal<>(spawned, spirit));
+        spirit.setBukkitEntity(spawned);
         String speciesName = "&a&l" + spirit.getSpiritSpecies().getName();
         main.getClassManager().getHologramManager().createNewNameTag(loc, spawned, speciesName, "&7Level. " + spirit.getLevel());
         spawned.getPersistentDataContainer().set(spiritUUIDKey, PersistentDataType.STRING, spirit.getSpiritUUID());
         return spawned;
     }
 
-    public Spirit createFreshSpiritData(SpiritSpecies species, int level){
+    public Spirit createFreshSpiritData(SpiritSpecies species, int level) {
         String uuid = getRandomMonsterUUID();
-        Spirit spirit = new Spirit(species, uuid);
+        StatWrapper stats = new StatWrapper();
+        stats.rollBaseStats(species);
+        stats.calculateMaxStats(level);
+        stats.resetAllCurrentStats();
+        Spirit spirit = new Spirit(species, uuid, stats);
         spirit.setLevel(level);
+        spirit.setName(spirit.getName());
+        spirits.put(uuid, spirit);
         return spirit;
     }
 
-    public void loadSpirit(Map<DatabaseColumn, Object> queriedResults){
+    public void loadSpirit(Map<DatabaseColumn, Object> queriedResults) {
         String ownerUUID = (String) queriedResults.get(DatabaseColumn.OWNER_UUID);
         String monsterUUID = (String) queriedResults.get(DatabaseColumn.MONSTER_ID);
         String speciesID = (String) queriedResults.get(DatabaseColumn.SPECIES);
         String name = (String) queriedResults.get(DatabaseColumn.MONSTER_NAME);
+        int level = (int) queriedResults.get(DatabaseColumn.LEVEL);
         int exp = (int) queriedResults.get(DatabaseColumn.EXP);
         int health = (int) queriedResults.get(DatabaseColumn.HEALTH);
         String personality = (String) queriedResults.get(DatabaseColumn.PERSONALITY);
+        String inventoryBinary = (String) queriedResults.get(DatabaseColumn.INVENTORY);
+        ItemStack[] inventoryContents = Serializers.deserializeItems(inventoryBinary);
         int size = (int) queriedResults.get(DatabaseColumn.SIZE);
+        String statsCompactString = (String) queriedResults.get(DatabaseColumn.STATS);
+        StatWrapper statWrapper = StatWrapper.fromCompactString(statsCompactString);
         int bondExp = (int) queriedResults.get(DatabaseColumn.TRAINER_BOND_EXP);
 
-        Spirit spirit = new Spirit(getSpecies(speciesID), monsterUUID);
+        Spirit spirit = new Spirit(getSpecies(speciesID), monsterUUID, statWrapper);
         spirit.setOwnerUUID(ownerUUID);
         spirit.setName(name);
+        spirit.setLevel(level);
         spirit.setExp(exp);
         spirit.setCurrentHealth(health);
         spirit.setBehavior(SpiritBehavior.valueOf(personality));
         spirit.setSize(size);
+        spirit.loadInventory(inventoryContents);
 
         spirits.put(monsterUUID, spirit);
 
     }
 
-    public void loadAllSpiritsFromMysql(){
+    public void loadAllSpiritsFromMysql() {
         try {
             List<Map<DatabaseColumn, Object>> allSpiritQueries =
                     DB.sendMultiLineQuery(DatabaseTable.MONSTERS, new DatabaseColumn[]{DatabaseColumn.ALL});
@@ -106,13 +145,13 @@ public class SpiritManager {
         }
     }
 
-    public void asyncCleanDirtySpiritsToDatabase(){
-        Bukkit.getScheduler().runTaskAsynchronously(main, run ->{
+    public void asyncCleanDirtySpiritsToDatabase() {
+        Bukkit.getScheduler().runTaskAsynchronously(main, run -> {
             int amount = 0;
             List<String> cleanedSpirits = new ArrayList<>();
-            for (String id : dirtyMonsters){
+            for (String id : dirtyMonsters) {
                 Spirit spirit = spirits.get(id);
-                if (spirit != null){
+                if (spirit != null) {
                     try {
                         saveSpiritInMysql(spirit);
                         cleanedSpirits.add(id);
@@ -122,24 +161,25 @@ public class SpiritManager {
                     }
                 }
             }
+            cleanedSpirits.forEach(dirtyMonsters::remove);
             Bukkit.getConsoleSender().sendMessage(Utils.tcc(
                     "&aSuccessfully saved &7" + amount
                             + " &aspirits to the database with &7" + dirtyMonsters.size() + " &afailures."));
         });
     }
 
-    public String getRandomMonsterUUID(){
+    public String getRandomMonsterUUID() {
         UUID uuid = UUID.randomUUID();
-        while (spirits.containsKey(uuid.toString())){
+        while (spirits.containsKey(uuid.toString())) {
             uuid = UUID.randomUUID();
         }
         return uuid.toString();
     }
 
-    public boolean isSpiritEntity(Entity ent){
+    public boolean isSpiritEntity(Entity ent) {
         PersistentDataContainer container = ent.getPersistentDataContainer();
         assert spiritUUIDKey != null;
-        if (container.has(spiritUUIDKey)){
+        if (container.has(spiritUUIDKey)) {
             return true;
         }
         return false;
@@ -147,18 +187,21 @@ public class SpiritManager {
 
     public void saveSpiritInMysql(Spirit spirit) throws SQLException {
         String owner = spirit.getOwnerUUID();
-
-            int monsterID = DB.sendInsert(DatabaseTable.MONSTERS, true,
-                    getRandomMonsterUUID(), // Monster ID
-                    owner, //Owner Uuid
-                    spirit.getSpiritSpeciesID(), //Species ID
-                    spirit.getName(), //Custom Name
-                    spirit.getExp(), //EXp
-                    spirit.getCurrentHealth(), //HP
-                    null, // Inventory
-                    spirit.getBehavior(), // Personality
-                    spirit.getSize(), // Size
-                    0);
+        ItemStack[] inventoryContents = spirit.getInventory().getContents();
+        String binaryInventory = Serializers.serializeItems(inventoryContents);
+        int monsterID = DB.sendInsert(DatabaseTable.MONSTERS, true,
+                spirit.getSpiritUUID(), // Monster ID
+                owner, //Owner Uuid
+                spirit.getSpiritSpeciesID(), //Species ID
+                spirit.getName(), //Custom Name
+                spirit.getLevel(), // Spirit Level
+                spirit.getExp(), //EXp
+                spirit.getCurrentHealth(), //HP
+                binaryInventory, // Inventory
+                spirit.getBehavior(), // Personality
+                spirit.getSize(), // Size
+                0,
+                spirit.getStats().toCompactString());// Stat values
 
     }
 
@@ -188,7 +231,8 @@ public class SpiritManager {
             if (!monsterID.equalsIgnoreCase("do-not-delete")) {
                 // Convert YAML section into a SpiritSpecies object
                 SpiritSpecies species = loadSpiritFromFile(file);
-
+                //Just in case the files needed automatic additions, lets re save the files
+                saveSpiritSpecies(species);
                 // Register it in the manager
                 registerSpecies(monsterID, species);
                 amount++;
@@ -257,7 +301,7 @@ public class SpiritManager {
             e.printStackTrace();
         }
         SpiritSpecies spirit = loadSpiritFromFile(targetFile);
-        registerSpecies(spirit.getId(),spirit);
+        registerSpecies(spirit.getId(), spirit);
     }
 
     public void registerSpecies(String id, SpiritSpecies species) {
@@ -301,7 +345,8 @@ public class SpiritManager {
                     spirit.setBaseStat(stat, v, v);
                 }
             } else {
-                Bukkit.getConsoleSender().sendMessage(Utils.tcc("&cMissing stat type: " + stat.name() + " for spirit " + monsterID));
+                spirit.setBaseStat(stat, 5, 10);
+                Bukkit.getConsoleSender().sendMessage(Utils.tcc("&cMissing stat type: " + stat.name() + " for spirit " + monsterID + " | writing default values."));
             }
         }
 

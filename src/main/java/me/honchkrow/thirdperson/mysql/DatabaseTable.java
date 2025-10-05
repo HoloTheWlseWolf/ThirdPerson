@@ -38,18 +38,20 @@ public enum DatabaseTable {
     ),
 
     MONSTERS(new ForeignKey[]{
-                foreignKey(DatabaseColumn.OWNER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.CASCADE)
+                foreignKey(DatabaseColumn.OWNER_UUID, PLAYERS, DatabaseColumn.PLAYER_UUID, ForeignKey.ForeignAction.SET_NULL)
             },
             buildColumn(DatabaseColumn.MONSTER_ID, ColumnFlag.PRIMARY_KEY),
             buildColumn(DatabaseColumn.OWNER_UUID),
             buildColumn(DatabaseColumn.SPECIES, ColumnFlag.NOT_NULL),
             buildColumn(DatabaseColumn.MONSTER_NAME),
-            buildColumn(DatabaseColumn.EXP, ColumnFlag.DEFAULT_0),
-            buildColumn(DatabaseColumn.HEALTH, ColumnFlag.DEFAULT_1),
+            buildColumn(DatabaseColumn.LEVEL),
+            buildColumn(DatabaseColumn.EXP),
+            buildColumn(DatabaseColumn.HEALTH),
             buildColumn(DatabaseColumn.INVENTORY),
             buildColumn(DatabaseColumn.PERSONALITY),
-            buildColumn(DatabaseColumn.SIZE, ColumnFlag.DEFAULT_1),
-            buildColumn(DatabaseColumn.TRAINER_BOND_EXP, ColumnFlag.DEFAULT_0)
+            buildColumn(DatabaseColumn.SIZE),
+            buildColumn(DatabaseColumn.TRAINER_BOND_EXP),
+            buildColumn(DatabaseColumn.STATS, ColumnFlag.NOT_NULL)
     ),
 
     PLAYER_MONEY(
@@ -262,6 +264,8 @@ public enum DatabaseTable {
                 if (!isPrimaryKey) {
                     updateAssignments.add(columnName + " = VALUES(" + columnName + ")");
                 }
+            } else if (overwriteOnDuplicate){
+
             }
         }
 
