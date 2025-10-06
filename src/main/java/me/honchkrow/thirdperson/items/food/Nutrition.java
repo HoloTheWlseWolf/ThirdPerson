@@ -7,6 +7,8 @@ public enum Nutrition {
     FAT(),
     SUGAR(),
     SODIUM(),
+    CALCIUM(),
+    IRON();
 
 
 }

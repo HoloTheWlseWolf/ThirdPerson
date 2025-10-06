@@ -6,6 +6,7 @@ import me.honchkrow.thirdperson.Monsters.Element;
 import me.honchkrow.thirdperson.Monsters.Spirit;
 import me.honchkrow.thirdperson.Monsters.StatType;
 import me.honchkrow.thirdperson.ThirdPerson;
+import me.honchkrow.thirdperson.items.food.Nutrition;
 import me.honchkrow.thirdperson.kingdoms.Kingdom;
 import me.honchkrow.thirdperson.utils.Utils;
 import net.kyori.adventure.text.Component;
@@ -28,6 +29,8 @@ public class KingdomPlayer {
     @Getter
     private Integer kingdomID;
 
+
+    private final Map<Nutrition, Integer> nutritionMap = new HashMap<>();
 
     @Getter
     private boolean usingSpyglass =  false;
@@ -104,6 +107,31 @@ public class KingdomPlayer {
         getPlayer().clearTitle();
         usingSpyglass = false;
     }
+
+    public void addNutrition(Nutrition nutrition, int amount){
+        if (nutritionMap.containsKey(nutrition)){
+            int currentAmount = nutritionMap.get(nutrition);
+            nutritionMap.put(nutrition, currentAmount + amount);
+        } else {
+            nutritionMap.put(nutrition, amount);
+        }
+    }
+
+    public void removeNutrition(Nutrition nutrition, int amount){
+        if (nutritionMap.containsKey(nutrition)){
+            int currentAmount = nutritionMap.get(nutrition);
+            nutritionMap.put(nutrition, currentAmount - amount);
+        } else {
+            nutritionMap.put(nutrition, -amount);
+        }
+    }
+
+    public void clearNutrition(){
+        for (Nutrition nutrition : nutritionMap.keySet()){
+            nutritionMap.put(nutrition, 0);
+        }
+    }
+
 
     @Override
     public boolean equals(Object o) {
