@@ -5,6 +5,7 @@ import me.honchkrow.thirdperson.Monsters.SpiritManager;
 import me.honchkrow.thirdperson.commands.Commands;
 import me.honchkrow.thirdperson.events.Events;
 import me.honchkrow.thirdperson.holograms.HologramManager;
+import me.honchkrow.thirdperson.items.ItemManager;
 import me.honchkrow.thirdperson.kingdoms.KingdomManager;
 import me.honchkrow.thirdperson.menu.MenuManager;
 import me.honchkrow.thirdperson.mysql.DatabaseManager;
@@ -33,6 +34,9 @@ public class ClassManager {
     private DatabaseManager databaseManager;
 
     @Getter
+    private ItemManager itemManager;
+
+    @Getter
     private FileManager fileManager;
 
     @Getter
@@ -58,6 +62,7 @@ public class ClassManager {
         menuManager = new MenuManager();
         events = new Events();
         hologramManager = new HologramManager();
+        itemManager = new ItemManager();
         kingdomManager = new KingdomManager();
         spiritManager = new SpiritManager();
     }

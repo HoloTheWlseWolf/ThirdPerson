@@ -39,9 +39,12 @@ public class Spirit {
     @Setter
     private int currentHealth = 10;
 
+
+
     @Getter
     @Setter
     private SpiritBehavior behavior;
+
 
     @Getter
     @Setter

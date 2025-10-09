@@ -3,6 +3,7 @@ package me.honchkrow.thirdperson.menu.custom.admin;
 import me.honchkrow.thirdperson.menu.Menu;
 import me.honchkrow.thirdperson.menu.MenuItem;
 import me.honchkrow.thirdperson.menu.custom.admin.editor.spiriteditor.SpeciesListMenu;
+import me.honchkrow.thirdperson.menu.custom.admin.utility.items.AllItemsMenu;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -16,6 +17,7 @@ public class AdminMenu extends Menu {
     public void addItems(){
         addMenuItem(0, editSpecies());
         addMenuItem(44, debugButton());
+        addMenuItem(1, getItems());
         populateInventory();
     }
 
@@ -25,6 +27,16 @@ public class AdminMenu extends Menu {
         item.addSimpleLore("&7Left Click to View Species List");
         item.setOnClick(e -> {
             SpeciesListMenu menu = new SpeciesListMenu(owner, this);
+            main.getClassManager().getMenuManager().openMenu(owner, menu);
+        });
+        return item;
+    }
+    public MenuItem getItems(){
+        MenuItem item  = new MenuItem(Material.CHEST);
+        item.setDisplayName("&a&lOpen Admin Item Selector");
+        item.addSimpleLore("&7Left Click to View Item List");
+        item.setOnClick(e -> {
+            AllItemsMenu menu = new AllItemsMenu(owner, this);
             main.getClassManager().getMenuManager().openMenu(owner, menu);
         });
         return item;

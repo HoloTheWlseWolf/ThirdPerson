@@ -1,12 +1,11 @@
 package me.honchkrow.thirdperson.player;
 
-import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import lombok.Getter;
 import me.honchkrow.thirdperson.Monsters.Element;
 import me.honchkrow.thirdperson.Monsters.Spirit;
 import me.honchkrow.thirdperson.Monsters.StatType;
 import me.honchkrow.thirdperson.ThirdPerson;
-import me.honchkrow.thirdperson.items.food.Nutrition;
+import me.honchkrow.thirdperson.items.food.FoodType;
 import me.honchkrow.thirdperson.kingdoms.Kingdom;
 import me.honchkrow.thirdperson.utils.Utils;
 import net.kyori.adventure.text.Component;
@@ -30,7 +29,7 @@ public class KingdomPlayer {
     private Integer kingdomID;
 
 
-    private final Map<Nutrition, Integer> nutritionMap = new HashMap<>();
+    private final Map<FoodType, Integer> nutritionMap = new HashMap<>();
 
     @Getter
     private boolean usingSpyglass =  false;
@@ -108,7 +107,7 @@ public class KingdomPlayer {
         usingSpyglass = false;
     }
 
-    public void addNutrition(Nutrition nutrition, int amount){
+    public void addNutrition(FoodType nutrition, int amount){
         if (nutritionMap.containsKey(nutrition)){
             int currentAmount = nutritionMap.get(nutrition);
             nutritionMap.put(nutrition, currentAmount + amount);
@@ -117,7 +116,7 @@ public class KingdomPlayer {
         }
     }
 
-    public void removeNutrition(Nutrition nutrition, int amount){
+    public void removeNutrition(FoodType nutrition, int amount){
         if (nutritionMap.containsKey(nutrition)){
             int currentAmount = nutritionMap.get(nutrition);
             nutritionMap.put(nutrition, currentAmount - amount);
@@ -127,7 +126,7 @@ public class KingdomPlayer {
     }
 
     public void clearNutrition(){
-        for (Nutrition nutrition : nutritionMap.keySet()){
+        for (FoodType nutrition : nutritionMap.keySet()){
             nutritionMap.put(nutrition, 0);
         }
     }

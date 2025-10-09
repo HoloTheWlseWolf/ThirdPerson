@@ -27,6 +27,8 @@ public class SpiritSpecies {
     @Setter
     private float size;
     @Getter
+    private SpiritDiet diet = new SpiritDiet();
+    @Getter
     @Setter
     private String name;
     @Getter

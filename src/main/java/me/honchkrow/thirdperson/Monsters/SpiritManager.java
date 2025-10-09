@@ -7,6 +7,8 @@ import me.honchkrow.thirdperson.Monsters.pathfinders.SpiritGoalUnconscious;
 import me.honchkrow.thirdperson.Monsters.pathfinders.SpiritLookGoal;
 import me.honchkrow.thirdperson.Monsters.pathfinders.SpiritWanderGoal;
 import me.honchkrow.thirdperson.ThirdPerson;
+import me.honchkrow.thirdperson.items.ItemModifier;
+import me.honchkrow.thirdperson.items.KingdomsItemType;
 import me.honchkrow.thirdperson.mysql.DB;
 import me.honchkrow.thirdperson.mysql.DatabaseColumn;
 import me.honchkrow.thirdperson.mysql.DatabaseTable;
@@ -46,6 +48,8 @@ public class SpiritManager {
 
     @Getter
     private final Map<String, Spirit> spirits = new HashMap<>();
+
+
 
     private final long DATABASE_UPDATE_INTERVAL = 10; //seconds
 
@@ -349,7 +353,20 @@ public class SpiritManager {
                 Bukkit.getConsoleSender().sendMessage(Utils.tcc("&cMissing stat type: " + stat.name() + " for spirit " + monsterID + " | writing default values."));
             }
         }
-
+        var dietRestrictions = config.getConfigurationSection("diet");
+        if (dietRestrictions != null) {
+            for (String food : dietRestrictions.getKeys(false)) {
+                KingdomsItemType kingdomsItemType = KingdomsItemType.valueOf(food);
+                var conditions = dietRestrictions.getConfigurationSection(food);
+                List<Pair<ItemModifier, Object>> foodConditionList = new ArrayList<>();
+                for (String modifier : conditions.getKeys(false)) {
+                    ItemModifier itemModifier = ItemModifier.valueOf(modifier);
+                    Pair<ItemModifier, Object> pair = Pair.of(itemModifier, conditions.get(modifier));
+                    foodConditionList.add(pair);
+                }
+                spirit.getDiet().addFood(kingdomsItemType, foodConditionList.toArray(new Pair[0]));
+            }
+        }
         // --- Skills ---
         var skillsSection = config.getConfigurationSection("skills");
         if (skillsSection != null) {
@@ -477,6 +494,12 @@ public class SpiritManager {
                     .map(e -> e.name().replace("_", "-"))
                     .toList();
             config.set("spawn.elements", elementStrings);
+        }
+
+        for (KingdomsItemType dietItem : species.getDiet().getFoodsInDiet()){
+            for (Pair<ItemModifier, Object> pair : species.getDiet().getRequirementsForFood(dietItem)){
+                config.set("diet." + dietItem.toString() + "." + pair.left().toString(), pair.right());
+            }
         }
 
         config.set("spawn.rarity", species.getRarity().name().replace("_", "-"));
